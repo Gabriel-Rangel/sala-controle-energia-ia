@@ -23,6 +23,8 @@ DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 def _startup():
     if os.getenv("SALA_SEM_AQUECIMENTO"):      # testes locais, sem workspace
         return
+    from . import atualizador
+    atualizador.iniciar()
 
     def warm():
         try:
@@ -284,7 +286,9 @@ def recarregar():
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "simulador": SIM.status(), "lakebase": pg_available()}
+    from . import atualizador
+    return {"ok": True, "simulador": SIM.status(), "lakebase": pg_available(),
+            "pipeline": {"id": atualizador.PIPELINE_ID, **atualizador.estado}}
 
 
 # ------------------------------------------------------------------ frontend

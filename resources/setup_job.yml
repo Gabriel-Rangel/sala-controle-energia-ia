@@ -54,4 +54,5 @@ resources:
           spark_python_task:
             python_file: ../src/setup/05_grants.py
             parameters: [--catalog, "{{job.parameters.catalog}}", --schema, "{{job.parameters.schema}}",
-                         --app_sp, "${resources.apps.sala_controle.service_principal_client_id}"]
+                         --app_sp, "${resources.apps.sala_controle.service_principal_client_id}",
+                         --pipeline_id, "${resources.pipelines.telemetria_ao_vivo.id}"]

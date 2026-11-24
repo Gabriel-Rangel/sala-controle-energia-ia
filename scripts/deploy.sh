@@ -7,5 +7,6 @@ cd "$(dirname "$0")/.."
 databricks bundle validate "$@" >/dev/null
 echo "▶ deploy do bundle"; databricks bundle deploy "$@"
 echo "▶ job de setup (dados de exemplo, pipeline, Genie, permissões)"; databricks bundle run setup "$@"
-URL=$(databricks bundle summary "$@" -o json | python3 -c "import json,sys;print(json.load(sys.stdin)['resources']['apps']['sala_controle'].get('url',''))")
+APP=$(databricks bundle summary "$@" -o json | python3 -c "import json,sys;print(json.load(sys.stdin)['resources']['apps']['sala_controle']['name'])")
+URL=$(databricks apps get "$APP" "$@" -o json 2>/dev/null | python3 -c "import json,sys;print(json.load(sys.stdin).get('url',''))" || true)
 echo "✔ pronto. App: ${URL}"

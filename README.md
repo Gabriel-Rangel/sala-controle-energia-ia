@@ -66,15 +66,17 @@ Abra o app e clique no **🔥** no canto superior direito para começar a onda d
 | `app_name` | não | `sala-controle-<usuário>` | Nome do app (até 30 caracteres) |
 | `llm_endpoint` / `llm_fallback_endpoint` | não | `databricks-gpt-6-luna` / `databricks-claude-sonnet-5-5` | Endpoints dos agentes |
 | `lakebase_project` | não | `sala-controle` | ID do projeto Lakebase criado pelo bundle |
-| `pipeline_continuous` | não | `false` | `true` mantém o estado ao vivo atualizado para o Genie (consome mais) |
+| `pipeline_continuous` | não | `false` | `false`: o app atualiza o pipeline durante a onda de calor. `true`: atualização contínua (consome mais) |
 | `starting_timestamp` | não | `1970-01-01T00:00:00Z` | Num full refresh, ignora telemetria anterior a este instante |
 | `ontobricks_url` | não | `__unset__` | URL do app OntoBricks (opcional; veja abaixo) |
 | `genie_space_title` | não | `Sala de Controle — <catálogo>.<schema>` | Título usado para criar e localizar o espaço Genie |
 
+> **Mais de uma instalação no mesmo workspace** (por exemplo, duas pessoas ou dois ambientes): use um nome de target diferente em cada `target.yml` (`dev`, `demo`, `teste`...) e valores próprios de `schema`, `app_name` e `lakebase_project`. O estado do bundle é guardado por usuário e target; com o mesmo target, um deploy passa a gerenciar os recursos do outro.
+
 ## Rodar passo a passo
 
 - **Antes de uma demonstração:** rode `databricks bundle run setup` de novo. O histórico de 7 dias volta a terminar "agora", e o job pode ser re-executado sem efeitos colaterais.
-- **Estado ao vivo para o Genie:** com `pipeline_continuous: false`, o Genie vê o estado da última execução do pipeline. Para uma demonstração ao vivo, use `pipeline_continuous: true` e refaça o deploy, ou rode o pipeline antes de abrir o Genie.
+- **Estado ao vivo para o Genie:** enquanto a onda de calor está rodando, o próprio app dispara uma atualização do pipeline a cada ~2 min. A primeira sai cerca de 45 s depois do 🔥. Assim o Genie e os agentes enxergam os alarmes sem o pipeline ficar ligado o tempo todo. Com `pipeline_continuous: true`, o estado é atualizado continuamente, a um custo maior.
 - **App sem dados ao vivo:** acrescente `?mocks=1` à URL. A interface é a mesma, com dados simulados no navegador.
 
 ## Trazer os seus dados

@@ -33,7 +33,7 @@
 ## Antes da demonstração (30 min antes)
 
 1. **Dados no dia:** rode `databricks bundle run setup`. O histórico de 7 dias fica ancorado em "agora".
-2. **Estado ao vivo para o Genie:** use `pipeline_continuous: true` no `target.yml` e refaça o deploy, ou rode o pipeline `sala-controle-telemetria-<target>` logo antes do passo do Genie.
+2. **Estado ao vivo para o Genie:** depois do 🔥, o app atualiza o pipeline sozinho a cada ~2 min. Chegue ao Genie pelo menos 2 min depois de iniciar a onda de calor.
    - Se o app ficou aberto por dias, o Zerobus acumula milhões de leituras e o pipeline demora para alcançar. Nesse caso, ajuste `starting_timestamp` para cerca de 15 min atrás, refaça o deploy e rode um **full refresh** do pipeline.
 3. **Aquecer** (deixa o warehouse e os modelos quentes):
    1. na aba `05 Genie`, clique em qualquer pergunta pronta e espere a resposta;
