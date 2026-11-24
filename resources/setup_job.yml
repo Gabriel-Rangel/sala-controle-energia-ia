@@ -1,0 +1,57 @@
+# Job de setup (serverless): cria os objetos, gera e carrega os dados de exemplo, roda o pipeline uma vez,
+# cria o espaço Genie e concede permissões ao service principal do app. Idempotente: pode ser re-executado
+# (re-ancora o histórico de 7 dias em "agora" antes de cada demonstração).
+resources:
+  jobs:
+    setup:
+      name: sala-controle-setup-${bundle.target}
+      max_concurrent_runs: 1
+      environments:
+        - environment_key: padrao
+          spec:
+            environment_version: "3"
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+      tasks:
+        - task_key: ddl
+          environment_key: padrao
+          spark_python_task:
+            python_file: ../src/setup/01_ddl.py
+            parameters: [--catalog, "{{job.parameters.catalog}}", --schema, "{{job.parameters.schema}}"]
+        - task_key: gerar_dados
+          depends_on: [{task_key: ddl}]
+          environment_key: padrao
+          spark_python_task:
+            python_file: ../src/setup/02_gerar_dados.py
+            parameters: [--catalog, "{{job.parameters.catalog}}", --schema, "{{job.parameters.schema}}"]
+        - task_key: carregar_uc
+          depends_on: [{task_key: gerar_dados}]
+          environment_key: padrao
+          spark_python_task:
+            python_file: ../src/setup/03_carregar_uc.py
+            parameters: [--catalog, "{{job.parameters.catalog}}", --schema, "{{job.parameters.schema}}"]
+        - task_key: pipeline
+          depends_on: [{task_key: carregar_uc}]
+          environment_key: padrao
+          spark_python_task:
+            python_file: ../src/setup/03b_pipeline.py
+            parameters: [--catalog, "{{job.parameters.catalog}}", --schema, "{{job.parameters.schema}}",
+                         --pipeline_id, "${resources.pipelines.telemetria_ao_vivo.id}"]
+        - task_key: genie
+          depends_on: [{task_key: pipeline}]
+          environment_key: padrao
+          spark_python_task:
+            python_file: ../src/setup/04_genie.py
+            parameters: [--catalog, "{{job.parameters.catalog}}", --schema, "{{job.parameters.schema}}",
+                         --warehouse_id, "${var.warehouse_id}", --titulo, "${var.genie_space_title}",
+                         --app_sp, "${resources.apps.sala_controle.service_principal_client_id}"]
+        - task_key: grants
+          depends_on: [{task_key: carregar_uc}]
+          environment_key: padrao
+          spark_python_task:
+            python_file: ../src/setup/05_grants.py
+            parameters: [--catalog, "{{job.parameters.catalog}}", --schema, "{{job.parameters.schema}}",
+                         --app_sp, "${resources.apps.sala_controle.service_principal_client_id}"]

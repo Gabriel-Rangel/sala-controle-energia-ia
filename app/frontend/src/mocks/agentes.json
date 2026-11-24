@@ -1,0 +1,14 @@
+[
+  {"id": "saude", "nome": "Saúde de Ativos", "status": "alerta", "ultimos": [
+    {"ts": "18:39", "texto": "C-201: vibração do mancal LOA acima do alarme (ISO 20816).", "severidade": 2},
+    {"ts": "18:37", "texto": "C-201: vazamento do selo seco primário em tendência de alta.", "severidade": 2},
+    {"ts": "18:31", "texto": "BCS-P07: oscilação de corrente ±11% — possível gás livre na sucção.", "severidade": 1}]},
+  {"id": "despacho", "nome": "Produção & Despacho", "status": "analisando", "ultimos": [
+    {"ts": "18:40", "texto": "TG-01 gerando abaixo do despacho ONS (déficit de 16 MW).", "severidade": 2},
+    {"ts": "18:35", "texto": "PLD subiu para R$ 712/MWh com a onda de calor.", "severidade": 1},
+    {"ts": "18:22", "texto": "Produção consolidada 2,8% abaixo do plano do dia.", "severidade": 1}]},
+  {"id": "rede", "nome": "Rede", "status": "monitorando", "ultimos": [
+    {"ts": "18:40", "texto": "TR-07 (SE Barra) com 98% de carregamento — 2.300 clientes, incl. hospital.", "severidade": 2},
+    {"ts": "18:33", "texto": "DGA do TR-07: H₂ e C₂H₂ acima do limite de condição 2.", "severidade": 2},
+    {"ts": "18:20", "texto": "SE Lagos estável em 89% após remanejamento de carga.", "severidade": 0}]}
+]

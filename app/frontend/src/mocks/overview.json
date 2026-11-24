@@ -1,0 +1,52 @@
+{
+  "instalacoes": [
+    {"id": "CAMPO-NORTE", "nome": "Campo Norte", "tipo": "CAMPO", "segmento": "Upstream", "risco": 0.21, "severidade": 0,
+     "kpi": {"label": "Produção", "valor": 28650, "unidade": "boe/d"}, "equipamentos": ["BCS-N05", "BCS-N02"]},
+    {"id": "CAMPO-SUL", "nome": "Campo Sul", "tipo": "CAMPO", "segmento": "Upstream", "risco": 0.62, "severidade": 1,
+     "kpi": {"label": "Produção", "valor": 31200, "unidade": "boe/d"}, "equipamentos": ["BCS-P07", "BCS-P03"]},
+    {"id": "CAMPO-LESTE", "nome": "Campo Leste (offshore)", "tipo": "CAMPO", "segmento": "Upstream", "risco": 0.28, "severidade": 0,
+     "kpi": {"label": "Produção", "valor": 32460, "unidade": "boe/d"}, "equipamentos": ["BCS-L11", "C-301"]},
+    {"id": "ECOMP-NORTE", "nome": "Estação de Compressão Norte", "tipo": "ECOMP", "segmento": "Midstream", "risco": 0.24, "severidade": 0,
+     "kpi": {"label": "Vazão", "valor": 1.62, "unidade": "MM m³/d"}, "equipamentos": ["C-101", "C-102"]},
+    {"id": "ECOMP-SUL", "nome": "Estação de Compressão Sul", "tipo": "ECOMP", "segmento": "Midstream", "risco": 0.81, "severidade": 2,
+     "kpi": {"label": "Vazão", "valor": 2.50, "unidade": "MM m³/d"}, "equipamentos": ["C-201", "C-202"]},
+    {"id": "UTE-ATL", "nome": "UTE Atlântica", "tipo": "UTE", "segmento": "Geração", "risco": 0.74, "severidade": 2,
+     "kpi": {"label": "Geração", "valor": 182, "unidade": "MW"}, "equipamentos": ["TG-01", "TG-02", "TV-01"]},
+    {"id": "SE-BARRA", "nome": "SE Barra", "tipo": "SUBESTACAO", "segmento": "Distribuição", "risco": 0.77, "severidade": 2,
+     "kpi": {"label": "Carregamento", "valor": 98.1, "unidade": "%"}, "equipamentos": ["TR-07", "TR-08"]},
+    {"id": "SE-CENTRO", "nome": "SE Centro", "tipo": "SUBESTACAO", "segmento": "Distribuição", "risco": 0.33, "severidade": 0,
+     "kpi": {"label": "Carregamento", "valor": 81.4, "unidade": "%"}, "equipamentos": ["TR-03", "TR-04"]},
+    {"id": "SE-NITEROI", "nome": "SE Niterói", "tipo": "SUBESTACAO", "segmento": "Distribuição", "risco": 0.29, "severidade": 0,
+     "kpi": {"label": "Carregamento", "valor": 76.2, "unidade": "%"}, "equipamentos": ["TR-11"]},
+    {"id": "SE-LAGOS", "nome": "SE Lagos", "tipo": "SUBESTACAO", "segmento": "Distribuição", "risco": 0.41, "severidade": 1,
+     "kpi": {"label": "Carregamento", "valor": 88.7, "unidade": "%"}, "equipamentos": ["TR-14"]}
+  ],
+  "fluxos": [
+    {"origem": "CAMPO-NORTE", "destino": "ECOMP-NORTE", "tipo": "gas"},
+    {"origem": "CAMPO-SUL", "destino": "ECOMP-SUL", "tipo": "gas"},
+    {"origem": "CAMPO-LESTE", "destino": "ECOMP-SUL", "tipo": "gas"},
+    {"origem": "ECOMP-NORTE", "destino": "UTE-ATL", "tipo": "gas"},
+    {"origem": "ECOMP-SUL", "destino": "UTE-ATL", "tipo": "gas"},
+    {"origem": "UTE-ATL", "destino": "SE-BARRA", "tipo": "energia"},
+    {"origem": "UTE-ATL", "destino": "SE-CENTRO", "tipo": "energia"},
+    {"origem": "SE-CENTRO", "destino": "SE-NITEROI", "tipo": "energia"},
+    {"origem": "SE-CENTRO", "destino": "SE-LAGOS", "tipo": "energia"}
+  ],
+  "secundarios": {
+    "BCS-N05": ["BCS do poço N-05", "BCS", "CAMPO-NORTE", 0, 0.18],
+    "BCS-N02": ["BCS do poço N-02", "BCS", "CAMPO-NORTE", 0, 0.22],
+    "BCS-P03": ["BCS do poço P-03", "BCS", "CAMPO-SUL", 0, 0.27],
+    "BCS-L11": ["BCS do poço L-11", "BCS", "CAMPO-LESTE", 0, 0.24],
+    "C-301": ["Compressor de exportação C-301", "COMPRESSOR", "CAMPO-LESTE", 0, 0.19],
+    "C-101": ["Compressor C-101", "COMPRESSOR", "ECOMP-NORTE", 0, 0.21],
+    "C-102": ["Compressor C-102 (reserva)", "COMPRESSOR", "ECOMP-NORTE", 0, 0.12],
+    "C-202": ["Compressor C-202 (reserva)", "COMPRESSOR", "ECOMP-SUL", 1, 0.44],
+    "TG-02": ["Turbina a gás TG-02", "TURBINA_GAS", "UTE-ATL", 0, 0.26],
+    "TV-01": ["Turbina a vapor TV-01", "TURBINA_VAPOR", "UTE-ATL", 0, 0.2],
+    "TR-08": ["Transformador TR-08", "TRANSFORMADOR", "SE-BARRA", 1, 0.48],
+    "TR-03": ["Transformador TR-03", "TRANSFORMADOR", "SE-CENTRO", 0, 0.3],
+    "TR-04": ["Transformador TR-04", "TRANSFORMADOR", "SE-CENTRO", 0, 0.22],
+    "TR-11": ["Transformador TR-11", "TRANSFORMADOR", "SE-NITEROI", 0, 0.27],
+    "TR-14": ["Transformador TR-14", "TRANSFORMADOR", "SE-LAGOS", 1, 0.41]
+  }
+}

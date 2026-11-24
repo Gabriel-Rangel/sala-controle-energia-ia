@@ -1,0 +1,37 @@
+# Databricks App "Sala de Controle": FastAPI + React (gêmeo 3D, grafo, agentes, Genie) + simulador SCADA → Zerobus.
+# lifecycle.started: o deploy já publica o código e inicia o app.
+resources:
+  apps:
+    sala_controle:
+      name: ${var.app_name}
+      description: Sala de Controle Inteligente — OT, engenharia e SAP numa ontologia, com agentes e Genie
+      source_code_path: ../app
+      lifecycle:
+        started: true
+      config:
+        command: ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+        env:
+          - {name: CATALOG, value: "${var.catalog}"}
+          - {name: SCHEMA, value: "${var.schema}"}
+          - {name: DATABRICKS_WAREHOUSE_ID, value_from: sql-warehouse}
+          - {name: LLM_ENDPOINT, value_from: llm}
+          - {name: LLM_FALLBACK_ENDPOINT, value_from: llm-fallback}
+          - {name: ZEROBUS_SERVER_ENDPOINT, value: "${var.zerobus_endpoint}"}
+          - {name: ZEROBUS_TABLE_NAME, value: "${var.catalog}.${var.schema}_raw.scada_leituras"}
+          - {name: LAKEBASE_ENDPOINT, value: "projects/${var.lakebase_project}/branches/production/endpoints/primary"}
+          - {name: GENIE_SPACE_TITLE, value: "${var.genie_space_title}"}
+          - {name: ONTOBRICKS_URL, value: "${var.ontobricks_url}"}
+          - {name: ONTOBRICKS_TRIPLESTORE, value: "${var.ontobricks_triplestore}"}
+          - {name: SIM_RAMP_SEG, value: "90"}
+      resources:
+        - name: sql-warehouse
+          sql_warehouse: {id: "${var.warehouse_id}", permission: CAN_USE}
+        - name: llm
+          serving_endpoint: {name: "${var.llm_endpoint}", permission: CAN_QUERY}
+        - name: llm-fallback
+          serving_endpoint: {name: "${var.llm_fallback_endpoint}", permission: CAN_QUERY}
+        - name: postgres
+          postgres:
+            branch: projects/${resources.postgres_projects.estado_agentes.project_id}/branches/production
+            database: projects/${resources.postgres_projects.estado_agentes.project_id}/branches/production/databases/${var.lakebase_database}
+            permission: CAN_CONNECT_AND_CREATE

@@ -1,0 +1,15 @@
+# Copie para target.yml (ignorado pelo git) e ajuste para o seu workspace.
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://<seu-workspace>.cloud.databricks.com
+    variables:
+      catalog: <catalogo_existente>
+      warehouse_id: <id_do_sql_warehouse>
+      zerobus_endpoint: https://<workspace-id>.zerobus.<regiao>.cloud.databricks.com
+      # schema: sala_controle
+      # app_name: sala-controle
+      # llm_endpoint: databricks-gpt-6-luna
+      # pipeline_continuous: true

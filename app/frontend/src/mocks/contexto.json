@@ -1,0 +1,128 @@
+{
+  "C-201.SELO_SECO": {
+    "ordens": ["4000123"],
+    "materiais": [
+      {"material_id": "100045", "descricao": "Selo seco tandem 3600", "estoque": [
+        {"centro": "2100", "centro_nome": "Base Norte", "quantidade": 0},
+        {"centro": "2300", "centro_nome": "Base Macaé", "quantidade": 1},
+        {"centro": "2400", "centro_nome": "Base Itaguaí", "quantidade": 0}]},
+      {"material_id": "100047", "descricao": "Kit de O-rings do selo (Viton)", "estoque": [
+        {"centro": "2100", "centro_nome": "Base Norte", "quantidade": 6},
+        {"centro": "2300", "centro_nome": "Base Macaé", "quantidade": 14}]}
+    ],
+    "documentos": [
+      {"documento_id": "DOC-C201-MAN", "titulo": "Manual TC-3600 — Cap. 7 Selo seco", "trecho": "Vazamento primário acima de 3 Nm³/h exige inspeção do selo em até 72 h. Acima de 5 Nm³/h, a parada controlada do trem é obrigatória para evitar dano às faces de carbeto de silício."},
+      {"documento_id": "DOC-C201-PID", "titulo": "P&ID ECOMP-SUL — painel de gás de selagem", "trecho": "O gás de selagem primário é filtrado (FT-2011 A/B, 3 µm) a partir da descarga do C-201 e regulado a 2,5 bar acima da pressão de referência."}
+    ]
+  },
+  "C-201.MANCAL_LOA": {
+    "ordens": ["4000131"],
+    "materiais": [
+      {"material_id": "100052", "descricao": "Jogo de sapatas tilting-pad — mancal LOA", "estoque": [
+        {"centro": "2100", "centro_nome": "Base Norte", "quantidade": 0},
+        {"centro": "2300", "centro_nome": "Base Macaé", "quantidade": 2}]},
+      {"material_id": "100053", "descricao": "Sensor de proximidade 8 mm + driver", "estoque": [
+        {"centro": "2100", "centro_nome": "Base Norte", "quantidade": 4},
+        {"centro": "2300", "centro_nome": "Base Macaé", "quantidade": 3}]}
+    ],
+    "documentos": [
+      {"documento_id": "DOC-C201-LAU", "titulo": "Laudo de vibração — out/2026", "trecho": "Espectro do mancal LOA com componente 1× crescente e sub-síncrona em 0,45×, compatível com instabilidade de filme de óleo. Recomenda-se verificar a folga do mancal e a vedação do selo adjacente."},
+      {"documento_id": "DOC-C201-MAN", "titulo": "Manual TC-3600 — Cap. 5 Mancais", "trecho": "Limites de vibração (ISO 20816-3, grupo 1): alarme 6,0 mm/s RMS; trip 9,0 mm/s RMS. Temperatura do metal da sapata: alarme 105 °C."}
+    ]
+  },
+  "C-201.RESFRIADOR": {
+    "ordens": [],
+    "materiais": [
+      {"material_id": "100071", "descricao": "Motor do ventilador 30 kW — air cooler", "estoque": [
+        {"centro": "2100", "centro_nome": "Base Norte", "quantidade": 1},
+        {"centro": "2300", "centro_nome": "Base Macaé", "quantidade": 1}]}
+    ],
+    "documentos": [
+      {"documento_id": "DOC-C201-FD", "titulo": "Folha de dados — resfriador E-201", "trecho": "Projeto para ar a 35 °C. A cada 1 °C acima do ar de projeto, a temperatura de saída do gás sobe ~0,8 °C e a capacidade do trem cai ~0,6%."}
+    ]
+  },
+  "C-201.MOTOR": {
+    "ordens": [],
+    "materiais": [
+      {"material_id": "100060", "descricao": "Rolamento do ventilador do motor", "estoque": [
+        {"centro": "2100", "centro_nome": "Base Norte", "quantidade": 2}]}
+    ],
+    "documentos": [
+      {"documento_id": "DOC-C201-MAN", "titulo": "Manual do motor 12 MW — Cap. 3", "trecho": "Classe de isolação F, elevação B. Alarme de enrolamento a 130 °C; desligamento a 145 °C."}
+    ]
+  },
+  "TG-01.SKID_GAS": {
+    "ordens": ["4000142"],
+    "materiais": [
+      {"material_id": "100210", "descricao": "Elemento filtrante coalescedor — gás combustível", "estoque": [
+        {"centro": "2200", "centro_nome": "Base UTE Atlântica", "quantidade": 0},
+        {"centro": "2300", "centro_nome": "Base Macaé", "quantidade": 8}]}
+    ],
+    "documentos": [
+      {"documento_id": "DOC-TG01-MAN", "titulo": "Manual AT-200F — Sistema de gás combustível", "trecho": "Pressão mínima de gás na entrada do skid: 23 bar para carga plena. Abaixo disso, o controle reduz a carga automaticamente (runback) para proteger a estabilidade da chama."},
+      {"documento_id": "DOC-UTE-CT", "titulo": "Contrato CT-GAS-2026-014 — Cláusula 4.2", "trecho": "O transportador garante pressão de entrega não inferior a 25 bar no ponto de recebimento da UTE, ressalvadas condições de manutenção programada."}
+    ]
+  },
+  "TG-01.GERADOR": {
+    "ordens": [],
+    "materiais": [],
+    "documentos": [
+      {"documento_id": "DOC-TG01-CURVA", "titulo": "Curva de capacidade × temperatura ambiente", "trecho": "Potência de base ISO 198 MW a 15 °C. A cada +1 °C de ar de entrada, a potência cai ~0,5%. Com 35 °C e pressão de gás reduzida, a capacidade esperada é 180–186 MW."}
+    ]
+  },
+  "TG-01.ENTRADA_AR": {
+    "ordens": ["4000109"],
+    "materiais": [
+      {"material_id": "100230", "descricao": "Elemento filtrante F9 — casa de filtros", "estoque": [
+        {"centro": "2200", "centro_nome": "Base UTE Atlântica", "quantidade": 120}]}
+    ],
+    "documentos": [
+      {"documento_id": "DOC-TG01-MAN", "titulo": "Manual AT-200F — Sistema de admissão", "trecho": "O resfriamento evaporativo pode recuperar até 6% de potência em dias quentes com umidade relativa abaixo de 60%."}
+    ]
+  },
+  "TR-07.TANQUE": {
+    "ordens": ["4000161"],
+    "materiais": [
+      {"material_id": "100310", "descricao": "Transformador móvel 30 MVA (reserva)", "estoque": [
+        {"centro": "2500", "centro_nome": "Almox. Distribuição Centro", "quantidade": 1}]}
+    ],
+    "documentos": [
+      {"documento_id": "DOC-IEEE-C57", "titulo": "IEEE C57.91 — Carregamento de emergência", "trecho": "Carregamento acima de 95% com óleo de topo acima de 90 °C acelera a perda de vida da isolação; cada +6 °C no ponto quente dobra a taxa de envelhecimento."}
+    ]
+  },
+  "TR-07.BUCHHOLZ": {
+    "ordens": ["4000135"],
+    "materiais": [
+      {"material_id": "100320", "descricao": "Kit de amostragem de óleo (seringa DGA)", "estoque": [
+        {"centro": "2500", "centro_nome": "Almox. Distribuição Centro", "quantidade": 12}]}
+    ],
+    "documentos": [
+      {"documento_id": "DOC-TR07-DGA", "titulo": "Laudo de cromatografia — set/2026", "trecho": "H₂ em 118 ppm e C₂H₂ em 0,9 ppm: condição 1 (IEEE C57.104). Repetir amostragem em 60 dias ou antes se o carregamento exceder 90% por períodos prolongados."}
+    ]
+  },
+  "BCS-P07.MOTOR": {
+    "ordens": ["4000117"],
+    "materiais": [
+      {"material_id": "100410", "descricao": "Motor BCS 450 HP série 562 (sobressalente)", "estoque": [
+        {"centro": "2600", "centro_nome": "Base Campo Sul", "quantidade": 0},
+        {"centro": "2300", "centro_nome": "Base Macaé", "quantidade": 1}]}
+    ],
+    "documentos": [
+      {"documento_id": "DOC-BCS-MAN", "titulo": "Manual HL-538 — Proteção do motor", "trecho": "Oscilação de corrente acima de ±10% com aumento de temperatura indica gás livre na sucção ou desgaste de estágios. Reduzir frequência em 2 Hz e monitorar por 30 min."}
+    ]
+  },
+  "BCS-P07.SENSOR_FUNDO": {
+    "ordens": [],
+    "materiais": [],
+    "documentos": [
+      {"documento_id": "DOC-P07-COMP", "titulo": "Esquema de completação — P-07", "trecho": "Sensor de fundo instalado abaixo do motor a 2.412 m (MD). Mede pressão de sucção, temperatura do motor e vibração X/Y."}
+    ]
+  },
+  "BCS-P07.SEPARADOR_GAS": {
+    "ordens": [],
+    "materiais": [],
+    "documentos": [
+      {"documento_id": "DOC-P07-CURVA", "titulo": "Curva de desempenho — 186 estágios", "trecho": "Fração de gás livre acima de 15% na sucção provoca degradação de altura manométrica e oscilação de corrente (gas locking)."}
+    ]
+  }
+}

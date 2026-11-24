@@ -1,0 +1,17 @@
+# Lakeflow Spark Declarative Pipeline: bronze do Zerobus → leitura_live → tag_estado (AUTO CDC, SCD1).
+resources:
+  pipelines:
+    telemetria_ao_vivo:
+      name: sala-controle-telemetria-${bundle.target}
+      serverless: true
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      continuous: ${var.pipeline_continuous}
+      channel: CURRENT
+      libraries:
+        - file:
+            path: ../src/pipelines/telemetria_ao_vivo.sql
+      configuration:
+        catalog: ${var.catalog}
+        schema_raw: ${var.schema}_raw
+        starting_timestamp: ${var.starting_timestamp}

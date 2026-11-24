@@ -1,0 +1,9 @@
+target.yml
+.databricks/
+.venv/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+app/frontend/node_modules/
+app/frontend/*.tsbuildinfo

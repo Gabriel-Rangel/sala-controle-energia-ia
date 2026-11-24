@@ -1,0 +1,34 @@
+[
+  {
+    "chaves": ["ativos críticos", "os atrasada", "alarme ativo", "ordens atrasadas"],
+    "texto": "Três ativos de criticidade A estão com alarme ativo e ordem de serviço vencida no SAP. O C-201 é o mais crítico: a OS 4000123 (inspeção do selo seco) venceu em 07/11 e o vazamento primário já passou do limite de 3 Nm³/h.",
+    "sql": "SELECT e.equipamento_id AS equipamento,\n       e.instalacao_id AS instalacao,\n       COUNT(DISTINCT a.tag_id) AS alarmes_ativos,\n       COUNT(DISTINCT o.ordem_id) AS ordens_atrasadas,\n       ROUND(MAX(r.risco) * 100) AS risco_pct\nFROM atlantica.ouro.equipamentos e\nJOIN atlantica.ouro.alarmes_ativos a ON a.equipamento_id = e.equipamento_id\nJOIN atlantica.ouro.ordens_sap o ON o.equipamento_id = e.equipamento_id AND o.atrasada\nJOIN atlantica.ouro.risco_ativos r ON r.equipamento_id = e.equipamento_id\nWHERE e.criticidade = 'A'\nGROUP BY ALL\nORDER BY risco_pct DESC",
+    "colunas": ["equipamento", "instalacao", "alarmes_ativos", "ordens_atrasadas", "risco_pct"],
+    "linhas": [["C-201", "ECOMP-SUL", 2, 1, 81], ["TR-07", "SE-BARRA", 2, 1, 77], ["TG-01", "UTE-ATL", 2, 1, 74]],
+    "sugestoes": ["Qual o estoque do selo seco 100045 por centro logístico?", "Mostre a tendência de vibração do mancal LOA do C-201 nas últimas 24 h"]
+  },
+  {
+    "chaves": ["produção diferida", "diferida", "por campo"],
+    "texto": "Nos últimos 7 dias, a produção diferida somou 18.940 boe. O Campo Sul responde por 52% do total, concentrado no poço P-07 (oscilação de corrente na BCS e gás livre na sucção).",
+    "sql": "SELECT c.nome AS campo,\n       SUM(p.plano_boe - p.realizado_boe) AS producao_diferida_boe\nFROM atlantica.ouro.producao_diaria p\nJOIN atlantica.ouro.instalacoes c ON c.instalacao_id = p.instalacao_id\nWHERE p.data >= current_date() - INTERVAL 7 DAYS\n  AND c.tipo = 'CAMPO'\nGROUP BY c.nome\nORDER BY producao_diferida_boe DESC",
+    "colunas": ["campo", "producao_diferida_boe"],
+    "linhas": [["Campo Sul", 9850], ["Campo Norte", 5420], ["Campo Leste", 3670]],
+    "sugestoes": ["Quais poços do Campo Sul mais contribuíram para a perda?", "Compare a produção realizada com o plano por dia"]
+  },
+  {
+    "chaves": ["abaixo do despacho", "despacho", "pld", "ute"],
+    "texto": "Hoje a UTE Atlântica gerou em média 11,8 MW abaixo do despacho do ONS, com pico de 16 MW às 18h. Com o PLD a R$ 712/MWh, a exposição no mercado de curto prazo é de aproximadamente R$ 52 mil no dia.",
+    "sql": "SELECT date_format(g.ts_hora, 'HH:00') AS hora,\n       ROUND(AVG(d.mw_despachado - g.mw_gerado), 1) AS deficit_mw\nFROM atlantica.ouro.geracao_horaria g\nJOIN atlantica.ouro.despacho_ons d\n  ON d.usina_id = g.usina_id AND d.ts_hora = g.ts_hora\nWHERE g.usina_id = 'UTE-ATL'\n  AND to_date(g.ts_hora) = current_date()\nGROUP BY 1\nORDER BY 1",
+    "colunas": ["hora", "deficit_mw"],
+    "linhas": [["12:00", 4.1], ["13:00", 6.3], ["14:00", 9.8], ["15:00", 12.4], ["16:00", 14.2], ["17:00", 15.1], ["18:00", 16.0]],
+    "sugestoes": ["Qual a causa provável da queda de pressão de gás na TG-01?", "Quanto recuperaríamos ligando o resfriamento evaporativo?"]
+  },
+  {
+    "chaves": ["resumo", "3 linhas", "três linhas"],
+    "texto": "1) Produção em 92,3 mil boe/d, 2,8% abaixo do plano, com perdas concentradas no Campo Sul.\n2) A ECOMP Sul opera limitada pelo C-201 (vibração e selo seco em alarme), reduzindo a pressão de gás na UTE: a TG-01 gera 182 MW contra 198 MW despachados.\n3) Na distribuição, o TR-07 da SE Barra chegou a 98% de carregamento com DGA em alta — 2.300 clientes, incluindo um hospital, estão no circuito.",
+    "sql": null,
+    "colunas": [],
+    "linhas": [],
+    "sugestoes": ["Quais ativos críticos têm alarme ativo e OS atrasada no SAP?", "Quanto a UTE gerou abaixo do despacho hoje e qual o impacto ao PLD?"]
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "default": {
+    "run_id": "diag-20261125-1841",
+    "passos": [
+      {"agente": "despacho", "texto": "Detectei a TG-01 em 182 MW contra 198 MW despachados pelo ONS. Com o PLD a R$ 712/MWh, o déficit custa ~R$ 11,4 mil por hora em exposição no mercado de curto prazo."},
+      {"agente": "despacho", "texto": "A curva de capacidade explica só ~6 MW pela temperatura do ar (35 °C). Os outros ~10 MW vêm do runback por pressão de gás baixa na entrada do skid (22,4 bar < 23 bar)."},
+      {"agente": "saude", "texto": "Rastreando o gás a montante: a ECOMP-SUL reduziu a vazão porque o C-201 está com vibração no mancal LOA acima do alarme (6,8 mm/s) e vazamento do selo seco em 3,3 Nm³/h."},
+      {"agente": "saude", "texto": "Correlação forte (r = 0,91) entre o vazamento do selo e a vibração LOA nas últimas 6 h. O laudo de out/2026 já apontava instabilidade de filme de óleo no mesmo mancal."},
+      {"agente": "saude", "texto": "No SAP, a OS 4000123 (inspeção do selo seco) está vencida desde 07/11. O selo sobressalente 100045 tem saldo zero na Base Norte e 1 unidade na Base Macaé (2300)."},
+      {"agente": "rede", "texto": "Sem os 16 MW, a SE Barra passou a importar da rede e o TR-07 chegou a 98% de carregamento, com óleo de topo a 88 °C e DGA em alta (H₂ 212 ppm, C₂H₂ 3,4 ppm)."},
+      {"agente": "rede", "texto": "O TR-07 alimenta 2.300 clientes, incluindo o Hospital Estadual da Barra. Um desligamento por proteção térmica no pico das 19h afetaria carga crítica."},
+      {"agente": "despacho", "texto": "Simulei 3 cenários: linepack + redistribuição de gás da ECOMP-NORTE recupera ~9 MW em 20 min sem tocar no C-201."}
+    ],
+    "causa_raiz": "Degradação do selo seco e do mancal LOA do compressor C-201 (ECOMP-SUL), com OS preventiva vencida, reduziu a pressão de gás entregue à UTE Atlântica. A TG-01 entrou em runback (−16 MW) e a SE Barra sobrecarregou o TR-07 (98%), colocando em risco 2.300 clientes, incluindo um hospital.",
+    "acoes": [
+      {"id": "A1", "titulo": "Usar linepack e redistribuir gás da ECOMP-NORTE para a UTE", "descricao": "Abrir interligação NORTE→UTE e elevar o set-point do C-101 em 4%. Recupera ~9 MW em 20 min.", "impacto_rs": 412000, "risco": "baixo", "requer_aprovacao": false, "agente": "despacho"},
+      {"id": "A2", "titulo": "Transferir o selo seco 100045 da Base Macaé e reprogramar a OS 4000123", "descricao": "Transporte urgente (36 h → 9 h com frete dedicado). Intervenção na janela de menor carga, sábado 02h.", "impacto_rs": 1850000, "risco": "médio", "requer_aprovacao": true, "agente": "saude"},
+      {"id": "A3", "titulo": "Remanejar 12 MW da SE Barra para a SE Centro e proteger o hospital", "descricao": "Manobra de transferência de carga em 2 alimentadores, mantendo o hospital no circuito prioritário.", "impacto_rs": 980000, "risco": "médio", "requer_aprovacao": true, "agente": "rede"},
+      {"id": "A4", "titulo": "Ligar resfriamento evaporativo da TG-01", "descricao": "Recupera ~5 MW com umidade relativa de 52%. Ação reversível.", "impacto_rs": 236000, "risco": "baixo", "requer_aprovacao": false, "agente": "despacho"},
+      {"id": "A5", "titulo": "Antecipar coleta de DGA do TR-07 (OS 4000135)", "descricao": "Amostra em 4 h com laboratório parceiro; define se o TR-07 tolera sobrecarga de emergência.", "impacto_rs": 145000, "risco": "baixo", "requer_aprovacao": true, "agente": "rede"}
+    ]
+  }
+}

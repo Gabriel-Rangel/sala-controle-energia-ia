@@ -1,0 +1,8 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+databricks-sdk>=0.60
+openai>=1.40
+psycopg[binary]==3.2.3
+psycopg-pool==3.2.4
+databricks-zerobus-ingest-sdk>=1.0
+httpx>=0.27

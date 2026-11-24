@@ -1,0 +1,56 @@
+# Sala de Controle Inteligente para Energia — acelerador (Databricks Asset Bundle)
+# Deploy:  cp target.yml.example target.yml  (edite)  →  ./scripts/deploy.sh
+bundle:
+  name: sala-controle-energia
+  engine: direct
+
+include:
+  - resources/*.yml
+  - target.yml
+
+sync:
+  exclude:
+    - app/frontend/src
+    - docs
+    - tests
+
+variables:
+  catalog:
+    description: Catálogo do Unity Catalog onde ficam os schemas do acelerador (precisa existir).
+  schema:
+    description: Schema principal (o bronze do Zerobus fica em <schema>_raw).
+    default: sala_controle
+  warehouse_id:
+    description: ID de um SQL warehouse (serverless recomendado) usado pelo app e pelo Genie.
+  app_name:
+    description: Nome do Databricks App (minúsculas, dígitos e hífens; até 30 caracteres).
+    default: sala-controle-${workspace.current_user.domain_friendly_name}
+  llm_endpoint:
+    description: Endpoint de chat (Foundation Model API) usado pelos agentes; saída estruturada (json_schema) recomendada.
+    default: databricks-gpt-6-luna
+  llm_fallback_endpoint:
+    description: Endpoint de chat alternativo, usado se o principal falhar.
+    default: databricks-claude-sonnet-5-5
+  zerobus_endpoint:
+    description: Endpoint Zerobus do workspace (ver docs/arquitetura.md). Ex. AWS https://<workspace-id>.zerobus.<região>.cloud.databricks.com
+  lakebase_project:
+    description: ID do projeto Lakebase (Postgres serverless) criado para o app.
+    default: sala-controle
+  lakebase_database:
+    description: ID do banco no branch production do projeto Lakebase.
+    default: databricks-postgres
+  genie_space_title:
+    description: Título do espaço Genie (o job de setup cria/atualiza por este título).
+    default: Sala de Controle — Operação, Manutenção e Despacho
+  ontobricks_url:
+    description: URL do app OntoBricks (opcional). __unset__ = botão "Abrir no OntoBricks" escondido.
+    default: __unset__
+  ontobricks_triplestore:
+    description: View de triplas do OntoBricks (catalogo.schema.view). __unset__ = grafo derivado das PK/FK do Unity Catalog.
+    default: __unset__
+  pipeline_continuous:
+    description: true = telemetria processada continuamente (Genie vê o estado ao vivo). false = só sob demanda.
+    default: false
+  starting_timestamp:
+    description: Ponto de partida da leitura do bronze num full refresh do pipeline (evita reprocessar acúmulo antigo).
+    default: "1970-01-01T00:00:00Z"

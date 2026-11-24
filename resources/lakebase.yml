@@ -1,0 +1,12 @@
+# Lakebase (Postgres serverless): estado operacional do app — ações dos agentes, diagnósticos e memória.
+# O acesso do service principal do app é concedido pelo recurso `postgres` em resources/app.yml.
+resources:
+  postgres_projects:
+    estado_agentes:
+      project_id: ${var.lakebase_project}
+      display_name: Sala de Controle — estado dos agentes
+      pg_version: 17
+      default_endpoint_settings:
+        autoscaling_limit_min_cu: 0.5
+        autoscaling_limit_max_cu: 2
+        suspend_timeout_duration: 300s

@@ -1,0 +1,1095 @@
+{
+ "nodes": [
+  {
+   "id": "CAMPO-NORTE",
+   "label": "Campo Norte",
+   "classe": "Instalacao",
+   "dominio": "OT",
+   "severidade": 0
+  },
+  {
+   "id": "CAMPO-SUL",
+   "label": "Campo Sul",
+   "classe": "Instalacao",
+   "dominio": "OT",
+   "severidade": 1
+  },
+  {
+   "id": "CAMPO-LESTE",
+   "label": "Campo Leste",
+   "classe": "Instalacao",
+   "dominio": "OT",
+   "severidade": 0
+  },
+  {
+   "id": "ECOMP-NORTE",
+   "label": "ECOMP Norte",
+   "classe": "Instalacao",
+   "dominio": "OT",
+   "severidade": 0
+  },
+  {
+   "id": "ECOMP-SUL",
+   "label": "ECOMP Sul",
+   "classe": "Instalacao",
+   "dominio": "OT",
+   "severidade": 2
+  },
+  {
+   "id": "UTE-ATL",
+   "label": "UTE Atlântica",
+   "classe": "Instalacao",
+   "dominio": "OT",
+   "severidade": 2
+  },
+  {
+   "id": "SE-BARRA",
+   "label": "SE Barra",
+   "classe": "Instalacao",
+   "dominio": "OT",
+   "severidade": 2
+  },
+  {
+   "id": "SE-CENTRO",
+   "label": "SE Centro",
+   "classe": "Instalacao",
+   "dominio": "OT",
+   "severidade": 0
+  },
+  {
+   "id": "SE-NITEROI",
+   "label": "SE Niterói",
+   "classe": "Instalacao",
+   "dominio": "OT",
+   "severidade": 0
+  },
+  {
+   "id": "SE-LAGOS",
+   "label": "SE Lagos",
+   "classe": "Instalacao",
+   "dominio": "OT",
+   "severidade": 1
+  },
+  {
+   "id": "BCS-P07",
+   "label": "BCS P-07",
+   "classe": "Equipamento",
+   "dominio": "OT",
+   "severidade": 1
+  },
+  {
+   "id": "BCS-P03",
+   "label": "BCS P-03",
+   "classe": "Equipamento",
+   "dominio": "OT",
+   "severidade": 0
+  },
+  {
+   "id": "BCS-N05",
+   "label": "BCS N-05",
+   "classe": "Equipamento",
+   "dominio": "OT",
+   "severidade": 0
+  },
+  {
+   "id": "BCS-L11",
+   "label": "BCS L-11",
+   "classe": "Equipamento",
+   "dominio": "OT",
+   "severidade": 0
+  },
+  {
+   "id": "C-201",
+   "label": "Compressor C-201",
+   "classe": "Equipamento",
+   "dominio": "OT",
+   "severidade": 2,
+   "descricao": "Compressor C-201, criticidade A, comprime 2,5 MM m³/d na ECOMP Sul."
+  },
+  {
+   "id": "C-202",
+   "label": "Compressor C-202 (reserva)",
+   "classe": "Equipamento",
+   "dominio": "OT",
+   "severidade": 1
+  },
+  {
+   "id": "C-101",
+   "label": "Compressor C-101",
+   "classe": "Equipamento",
+   "dominio": "OT",
+   "severidade": 0
+  },
+  {
+   "id": "TG-01",
+   "label": "Turbina a gás TG-01",
+   "classe": "Equipamento",
+   "dominio": "OT",
+   "severidade": 2,
+   "descricao": "Com o C-201 limitado, a pressão de gás cai e a TG-01 entra em runback: 182 MW contra 198 MW despachados."
+  },
+  {
+   "id": "TG-02",
+   "label": "Turbina a gás TG-02",
+   "classe": "Equipamento",
+   "dominio": "OT",
+   "severidade": 0
+  },
+  {
+   "id": "TR-07",
+   "label": "Transformador TR-07",
+   "classe": "Equipamento",
+   "dominio": "OT",
+   "severidade": 2,
+   "descricao": "Sem os 16 MW, a SE Barra importa da rede e o TR-07 chega a 98% de carregamento, com DGA em alta."
+  },
+  {
+   "id": "TR-08",
+   "label": "Transformador TR-08",
+   "classe": "Equipamento",
+   "dominio": "OT",
+   "severidade": 1
+  },
+  {
+   "id": "TR-03",
+   "label": "Transformador TR-03",
+   "classe": "Equipamento",
+   "dominio": "OT",
+   "severidade": 0
+  },
+  {
+   "id": "TR-14",
+   "label": "Transformador TR-14",
+   "classe": "Equipamento",
+   "dominio": "OT",
+   "severidade": 1
+  },
+  {
+   "id": "C-201.MANCAL_LOA",
+   "label": "Mancal radial LOA",
+   "classe": "Componente",
+   "dominio": "OT",
+   "severidade": 2,
+   "descricao": "O sinal pertence ao mancal radial LOA — o laudo de out/2026 já indicava instabilidade de filme de óleo."
+  },
+  {
+   "id": "ECOMP-SUL.C-201.VIB.MANCAL_LOA",
+   "label": "Vibração LOA",
+   "classe": "Tag",
+   "dominio": "OT",
+   "severidade": 2,
+   "descricao": "Tag de vibração do mancal LOA em alarme: 6,8 mm/s contra limite de 6,0 mm/s (ISO 20816)."
+  },
+  {
+   "id": "ECOMP-SUL.C-201.TEMP.MANCAL_LOA",
+   "label": "Temp. mancal LOA",
+   "classe": "Tag",
+   "dominio": "OT",
+   "severidade": 1
+  },
+  {
+   "id": "C-201.SELO_SECO",
+   "label": "Selo seco tandem",
+   "classe": "Componente",
+   "dominio": "OT",
+   "severidade": 2,
+   "descricao": "A OS cobre o selo seco tandem, com vazamento primário acima de 3 Nm³/h e subindo."
+  },
+  {
+   "id": "ECOMP-SUL.C-201.VAZ.SELO_PRIMARIO",
+   "label": "Vazamento selo primário",
+   "classe": "Tag",
+   "dominio": "OT",
+   "severidade": 2
+  },
+  {
+   "id": "C-201.MOTOR",
+   "label": "Motor 12 MW",
+   "classe": "Componente",
+   "dominio": "OT",
+   "severidade": 0
+  },
+  {
+   "id": "ECOMP-SUL.C-201.CORR.MOTOR",
+   "label": "Corrente motor",
+   "classe": "Tag",
+   "dominio": "OT",
+   "severidade": 0
+  },
+  {
+   "id": "C-201.RESFRIADOR",
+   "label": "Resfriador a ar",
+   "classe": "Componente",
+   "dominio": "OT",
+   "severidade": 1
+  },
+  {
+   "id": "ECOMP-SUL.C-201.TEMP.SAIDA_RESFRIADOR",
+   "label": "Temp. saída resfriador",
+   "classe": "Tag",
+   "dominio": "OT",
+   "severidade": 1
+  },
+  {
+   "id": "TG-01.SKID_GAS",
+   "label": "Skid de gás combustível",
+   "classe": "Componente",
+   "dominio": "OT",
+   "severidade": 2
+  },
+  {
+   "id": "UTE-ATL.TG-01.PRES.GAS_ENTRADA",
+   "label": "Pressão gás entrada",
+   "classe": "Tag",
+   "dominio": "OT",
+   "severidade": 2
+  },
+  {
+   "id": "TG-01.GERADOR",
+   "label": "Gerador 240 MVA",
+   "classe": "Componente",
+   "dominio": "OT",
+   "severidade": 2
+  },
+  {
+   "id": "UTE-ATL.TG-01.POT.ATIVA",
+   "label": "Potência ativa",
+   "classe": "Tag",
+   "dominio": "OT",
+   "severidade": 2
+  },
+  {
+   "id": "TG-01.ENTRADA_AR",
+   "label": "Entrada de ar",
+   "classe": "Componente",
+   "dominio": "OT",
+   "severidade": 1
+  },
+  {
+   "id": "UTE-ATL.TG-01.TEMP.AR_ENTRADA",
+   "label": "Temp. ar de entrada",
+   "classe": "Tag",
+   "dominio": "OT",
+   "severidade": 1
+  },
+  {
+   "id": "TR-07.TANQUE",
+   "label": "Tanque e enrolamentos",
+   "classe": "Componente",
+   "dominio": "OT",
+   "severidade": 2
+  },
+  {
+   "id": "SE-BARRA.TR-07.CARGA",
+   "label": "Carregamento TR-07",
+   "classe": "Tag",
+   "dominio": "OT",
+   "severidade": 2
+  },
+  {
+   "id": "SE-BARRA.TR-07.TEMP.OLEO_TOPO",
+   "label": "Temp. óleo topo",
+   "classe": "Tag",
+   "dominio": "OT",
+   "severidade": 1
+  },
+  {
+   "id": "TR-07.BUCHHOLZ",
+   "label": "Relé Buchholz / DGA",
+   "classe": "Componente",
+   "dominio": "OT",
+   "severidade": 2
+  },
+  {
+   "id": "SE-BARRA.TR-07.DGA.H2",
+   "label": "DGA H₂",
+   "classe": "Tag",
+   "dominio": "OT",
+   "severidade": 2
+  },
+  {
+   "id": "SE-BARRA.TR-07.DGA.C2H2",
+   "label": "DGA C₂H₂",
+   "classe": "Tag",
+   "dominio": "OT",
+   "severidade": 2
+  },
+  {
+   "id": "BCS-P07.MOTOR",
+   "label": "Motor BCS",
+   "classe": "Componente",
+   "dominio": "OT",
+   "severidade": 1
+  },
+  {
+   "id": "CAMPO-SUL.BCS-P07.CORR.MOTOR",
+   "label": "Corrente motor BCS",
+   "classe": "Tag",
+   "dominio": "OT",
+   "severidade": 1
+  },
+  {
+   "id": "CAMPO-SUL.BCS-P07.TEMP.MOTOR",
+   "label": "Temp. motor BCS",
+   "classe": "Tag",
+   "dominio": "OT",
+   "severidade": 1
+  },
+  {
+   "id": "BCS-P07.SENSOR_FUNDO",
+   "label": "Sensor de fundo",
+   "classe": "Componente",
+   "dominio": "OT",
+   "severidade": 1
+  },
+  {
+   "id": "CAMPO-SUL.BCS-P07.VIB.SENSOR",
+   "label": "Vibração fundo",
+   "classe": "Tag",
+   "dominio": "OT",
+   "severidade": 1
+  },
+  {
+   "id": "DOC-C201-MAN",
+   "label": "Manual TC-3600",
+   "classe": "Documento",
+   "dominio": "ET"
+  },
+  {
+   "id": "DOC-C201-PID",
+   "label": "P&ID trem C-201",
+   "classe": "Documento",
+   "dominio": "ET"
+  },
+  {
+   "id": "DOC-C201-LAU",
+   "label": "Laudo de vibração out/2026",
+   "classe": "Documento",
+   "dominio": "ET"
+  },
+  {
+   "id": "DOC-TG01-MAN",
+   "label": "Manual O&M AT-200F",
+   "classe": "Documento",
+   "dominio": "ET"
+  },
+  {
+   "id": "DOC-TG01-CURVA",
+   "label": "Curva capacidade × temperatura",
+   "classe": "Documento",
+   "dominio": "ET"
+  },
+  {
+   "id": "DOC-TR07-DGA",
+   "label": "Laudo de cromatografia TR-07",
+   "classe": "Documento",
+   "dominio": "ET"
+  },
+  {
+   "id": "DOC-IEEE-C57",
+   "label": "Guia IEEE C57.91",
+   "classe": "Documento",
+   "dominio": "ET"
+  },
+  {
+   "id": "DOC-BCS-MAN",
+   "label": "Manual HL-538",
+   "classe": "Documento",
+   "dominio": "ET"
+  },
+  {
+   "id": "DOC-P07-COMP",
+   "label": "Completação poço P-07",
+   "classe": "Documento",
+   "dominio": "ET"
+  },
+  {
+   "id": "MODELO-ECOMP-SUL",
+   "label": "Modelo do ativo — ECOMP Sul",
+   "classe": "Documento",
+   "dominio": "ET"
+  },
+  {
+   "id": "MODELO-UTE-ATL",
+   "label": "Modelo do ativo — UTE Atlântica",
+   "classe": "Documento",
+   "dominio": "ET"
+  },
+  {
+   "id": "4000123",
+   "label": "OS 4000123 — Inspeção selo seco (vencida)",
+   "classe": "OrdemServico",
+   "dominio": "IT",
+   "descricao": "No SAP, a OS 4000123 — inspeção do selo seco — está vencida desde 07/11."
+  },
+  {
+   "id": "4000131",
+   "label": "OS 4000131 — Análise de vibração LOA",
+   "classe": "OrdemServico",
+   "dominio": "IT"
+  },
+  {
+   "id": "4000142",
+   "label": "OS 4000142 — Filtros de gás combustível",
+   "classe": "OrdemServico",
+   "dominio": "IT"
+  },
+  {
+   "id": "4000135",
+   "label": "OS 4000135 — Coleta DGA (vencida)",
+   "classe": "OrdemServico",
+   "dominio": "IT"
+  },
+  {
+   "id": "4000117",
+   "label": "OS 4000117 — Diagnóstico elétrico BCS",
+   "classe": "OrdemServico",
+   "dominio": "IT"
+  },
+  {
+   "id": "10004521",
+   "label": "Nota 10004521 — Ruído no mancal LOA",
+   "classe": "NotaManutencao",
+   "dominio": "IT"
+  },
+  {
+   "id": "10004530",
+   "label": "Nota 10004530 — Gás no relé Buchholz",
+   "classe": "NotaManutencao",
+   "dominio": "IT"
+  },
+  {
+   "id": "100045",
+   "label": "Selo seco tandem 3600",
+   "classe": "Material",
+   "dominio": "IT",
+   "descricao": "O reparo exige o material 100045 (selo seco tandem 3600): saldo zero na Base Norte."
+  },
+  {
+   "id": "100052",
+   "label": "Sapatas tilting-pad LOA",
+   "classe": "Material",
+   "dominio": "IT"
+  },
+  {
+   "id": "100210",
+   "label": "Elemento coalescedor gás",
+   "classe": "Material",
+   "dominio": "IT"
+  },
+  {
+   "id": "100320",
+   "label": "Kit amostragem DGA",
+   "classe": "Material",
+   "dominio": "IT"
+  },
+  {
+   "id": "2100",
+   "label": "Base Norte",
+   "classe": "CentroLogistico",
+   "dominio": "IT"
+  },
+  {
+   "id": "2300",
+   "label": "Base Macaé",
+   "classe": "CentroLogistico",
+   "dominio": "IT",
+   "descricao": "Há 1 unidade na Base Macaé (centro 2300) — 36 h de transporte se nada for feito."
+  },
+  {
+   "id": "2200",
+   "label": "Base UTE Atlântica",
+   "classe": "CentroLogistico",
+   "dominio": "IT"
+  },
+  {
+   "id": "2500",
+   "label": "Almox. Distribuição Centro",
+   "classe": "CentroLogistico",
+   "dominio": "IT"
+  },
+  {
+   "id": "EST-100045-2100",
+   "label": "Estoque selo — Base Norte: 0",
+   "classe": "Estoque",
+   "dominio": "IT"
+  },
+  {
+   "id": "EST-100052-2300",
+   "label": "Estoque sapatas — Macaé: 2",
+   "classe": "Estoque",
+   "dominio": "IT"
+  },
+  {
+   "id": "EST-100210-2200",
+   "label": "Estoque coalescedor — UTE: 0",
+   "classe": "Estoque",
+   "dominio": "IT"
+  },
+  {
+   "id": "EST-100320-2500",
+   "label": "Estoque kit DGA: 12",
+   "classe": "Estoque",
+   "dominio": "IT"
+  },
+  {
+   "id": "CT-GAS-2026-014",
+   "label": "Contrato de gás CT-GAS-2026-014",
+   "classe": "ContratoGas",
+   "dominio": "IT"
+  },
+  {
+   "id": "DESP-UTE-ATL",
+   "label": "Despacho ONS — 198 MW (UTE Atlântica)",
+   "classe": "Despacho",
+   "dominio": "NEG"
+  },
+  {
+   "id": "PROD-DIA",
+   "label": "Produção do dia — 92,3 mil boe/d",
+   "classe": "Despacho",
+   "dominio": "NEG"
+  },
+  {
+   "id": "CLI-0091",
+   "label": "Hospital Estadual da Barra",
+   "classe": "ClienteCritico",
+   "dominio": "NEG",
+   "descricao": "O TR-07 alimenta 2.300 clientes, incluindo o Hospital Estadual da Barra — carga crítica no pico das 19h."
+  },
+  {
+   "id": "CLI-RES-BARRA",
+   "label": "2.300 clientes — Barra",
+   "classe": "ClienteCritico",
+   "dominio": "NEG"
+  },
+  {
+   "id": "CLI-ETA-CENTRO",
+   "label": "Estação de tratamento de água",
+   "classe": "ClienteCritico",
+   "dominio": "NEG"
+  },
+  {
+   "id": "CLI-IND-LAGOS",
+   "label": "Distrito industrial Lagos",
+   "classe": "ClienteCritico",
+   "dominio": "NEG"
+  }
+ ],
+ "links": [
+  {
+   "source": "CAMPO-NORTE",
+   "target": "ECOMP-NORTE",
+   "predicado": "escoaGasPara"
+  },
+  {
+   "source": "CAMPO-SUL",
+   "target": "ECOMP-SUL",
+   "predicado": "escoaGasPara"
+  },
+  {
+   "source": "CAMPO-LESTE",
+   "target": "ECOMP-SUL",
+   "predicado": "escoaGasPara"
+  },
+  {
+   "source": "ECOMP-NORTE",
+   "target": "UTE-ATL",
+   "predicado": "escoaGasPara"
+  },
+  {
+   "source": "ECOMP-SUL",
+   "target": "UTE-ATL",
+   "predicado": "escoaGasPara"
+  },
+  {
+   "source": "UTE-ATL",
+   "target": "SE-BARRA",
+   "predicado": "alimentaEnergia"
+  },
+  {
+   "source": "UTE-ATL",
+   "target": "SE-CENTRO",
+   "predicado": "alimentaEnergia"
+  },
+  {
+   "source": "SE-CENTRO",
+   "target": "SE-NITEROI",
+   "predicado": "alimentaEnergia"
+  },
+  {
+   "source": "SE-CENTRO",
+   "target": "SE-LAGOS",
+   "predicado": "alimentaEnergia"
+  },
+  {
+   "source": "BCS-P07",
+   "target": "CAMPO-SUL",
+   "predicado": "localizadoEm"
+  },
+  {
+   "source": "BCS-P03",
+   "target": "CAMPO-SUL",
+   "predicado": "localizadoEm"
+  },
+  {
+   "source": "BCS-N05",
+   "target": "CAMPO-NORTE",
+   "predicado": "localizadoEm"
+  },
+  {
+   "source": "BCS-L11",
+   "target": "CAMPO-LESTE",
+   "predicado": "localizadoEm"
+  },
+  {
+   "source": "C-201",
+   "target": "ECOMP-SUL",
+   "predicado": "localizadoEm"
+  },
+  {
+   "source": "C-202",
+   "target": "ECOMP-SUL",
+   "predicado": "localizadoEm"
+  },
+  {
+   "source": "C-101",
+   "target": "ECOMP-NORTE",
+   "predicado": "localizadoEm"
+  },
+  {
+   "source": "TG-01",
+   "target": "UTE-ATL",
+   "predicado": "localizadoEm"
+  },
+  {
+   "source": "TG-02",
+   "target": "UTE-ATL",
+   "predicado": "localizadoEm"
+  },
+  {
+   "source": "TR-07",
+   "target": "SE-BARRA",
+   "predicado": "localizadoEm"
+  },
+  {
+   "source": "TR-08",
+   "target": "SE-BARRA",
+   "predicado": "localizadoEm"
+  },
+  {
+   "source": "TR-03",
+   "target": "SE-CENTRO",
+   "predicado": "localizadoEm"
+  },
+  {
+   "source": "TR-14",
+   "target": "SE-LAGOS",
+   "predicado": "localizadoEm"
+  },
+  {
+   "source": "C-201",
+   "target": "C-201.MANCAL_LOA",
+   "predicado": "possuiComponente"
+  },
+  {
+   "source": "C-201.MANCAL_LOA",
+   "target": "ECOMP-SUL.C-201.VIB.MANCAL_LOA",
+   "predicado": "monitoradoPor"
+  },
+  {
+   "source": "C-201.MANCAL_LOA",
+   "target": "ECOMP-SUL.C-201.TEMP.MANCAL_LOA",
+   "predicado": "monitoradoPor"
+  },
+  {
+   "source": "C-201",
+   "target": "C-201.SELO_SECO",
+   "predicado": "possuiComponente"
+  },
+  {
+   "source": "C-201.SELO_SECO",
+   "target": "ECOMP-SUL.C-201.VAZ.SELO_PRIMARIO",
+   "predicado": "monitoradoPor"
+  },
+  {
+   "source": "C-201",
+   "target": "C-201.MOTOR",
+   "predicado": "possuiComponente"
+  },
+  {
+   "source": "C-201.MOTOR",
+   "target": "ECOMP-SUL.C-201.CORR.MOTOR",
+   "predicado": "monitoradoPor"
+  },
+  {
+   "source": "C-201",
+   "target": "C-201.RESFRIADOR",
+   "predicado": "possuiComponente"
+  },
+  {
+   "source": "C-201.RESFRIADOR",
+   "target": "ECOMP-SUL.C-201.TEMP.SAIDA_RESFRIADOR",
+   "predicado": "monitoradoPor"
+  },
+  {
+   "source": "TG-01",
+   "target": "TG-01.SKID_GAS",
+   "predicado": "possuiComponente"
+  },
+  {
+   "source": "TG-01.SKID_GAS",
+   "target": "UTE-ATL.TG-01.PRES.GAS_ENTRADA",
+   "predicado": "monitoradoPor"
+  },
+  {
+   "source": "TG-01",
+   "target": "TG-01.GERADOR",
+   "predicado": "possuiComponente"
+  },
+  {
+   "source": "TG-01.GERADOR",
+   "target": "UTE-ATL.TG-01.POT.ATIVA",
+   "predicado": "monitoradoPor"
+  },
+  {
+   "source": "TG-01",
+   "target": "TG-01.ENTRADA_AR",
+   "predicado": "possuiComponente"
+  },
+  {
+   "source": "TG-01.ENTRADA_AR",
+   "target": "UTE-ATL.TG-01.TEMP.AR_ENTRADA",
+   "predicado": "monitoradoPor"
+  },
+  {
+   "source": "TR-07",
+   "target": "TR-07.TANQUE",
+   "predicado": "possuiComponente"
+  },
+  {
+   "source": "TR-07.TANQUE",
+   "target": "SE-BARRA.TR-07.CARGA",
+   "predicado": "monitoradoPor"
+  },
+  {
+   "source": "TR-07.TANQUE",
+   "target": "SE-BARRA.TR-07.TEMP.OLEO_TOPO",
+   "predicado": "monitoradoPor"
+  },
+  {
+   "source": "TR-07",
+   "target": "TR-07.BUCHHOLZ",
+   "predicado": "possuiComponente"
+  },
+  {
+   "source": "TR-07.BUCHHOLZ",
+   "target": "SE-BARRA.TR-07.DGA.H2",
+   "predicado": "monitoradoPor"
+  },
+  {
+   "source": "TR-07.BUCHHOLZ",
+   "target": "SE-BARRA.TR-07.DGA.C2H2",
+   "predicado": "monitoradoPor"
+  },
+  {
+   "source": "BCS-P07",
+   "target": "BCS-P07.MOTOR",
+   "predicado": "possuiComponente"
+  },
+  {
+   "source": "BCS-P07.MOTOR",
+   "target": "CAMPO-SUL.BCS-P07.CORR.MOTOR",
+   "predicado": "monitoradoPor"
+  },
+  {
+   "source": "BCS-P07.MOTOR",
+   "target": "CAMPO-SUL.BCS-P07.TEMP.MOTOR",
+   "predicado": "monitoradoPor"
+  },
+  {
+   "source": "BCS-P07",
+   "target": "BCS-P07.SENSOR_FUNDO",
+   "predicado": "possuiComponente"
+  },
+  {
+   "source": "BCS-P07.SENSOR_FUNDO",
+   "target": "CAMPO-SUL.BCS-P07.VIB.SENSOR",
+   "predicado": "monitoradoPor"
+  },
+  {
+   "source": "ECOMP-SUL.C-201.VIB.MANCAL_LOA",
+   "target": "C-201",
+   "predicado": "indicaFalhaEm"
+  },
+  {
+   "source": "C-201",
+   "target": "DOC-C201-MAN",
+   "predicado": "documentadoPor"
+  },
+  {
+   "source": "C-201",
+   "target": "DOC-C201-PID",
+   "predicado": "documentadoPor"
+  },
+  {
+   "source": "C-201.MANCAL_LOA",
+   "target": "DOC-C201-LAU",
+   "predicado": "documentadoPor"
+  },
+  {
+   "source": "TG-01",
+   "target": "DOC-TG01-MAN",
+   "predicado": "documentadoPor"
+  },
+  {
+   "source": "TG-01.GERADOR",
+   "target": "DOC-TG01-CURVA",
+   "predicado": "documentadoPor"
+  },
+  {
+   "source": "TR-07.BUCHHOLZ",
+   "target": "DOC-TR07-DGA",
+   "predicado": "documentadoPor"
+  },
+  {
+   "source": "TR-07",
+   "target": "DOC-IEEE-C57",
+   "predicado": "documentadoPor"
+  },
+  {
+   "source": "BCS-P07",
+   "target": "DOC-BCS-MAN",
+   "predicado": "documentadoPor"
+  },
+  {
+   "source": "BCS-P07",
+   "target": "DOC-P07-COMP",
+   "predicado": "documentadoPor"
+  },
+  {
+   "source": "ECOMP-SUL",
+   "target": "MODELO-ECOMP-SUL",
+   "predicado": "documentadoPor"
+  },
+  {
+   "source": "UTE-ATL",
+   "target": "MODELO-UTE-ATL",
+   "predicado": "documentadoPor"
+  },
+  {
+   "source": "C-201",
+   "target": "4000123",
+   "predicado": "possuiOrdem"
+  },
+  {
+   "source": "C-201",
+   "target": "4000131",
+   "predicado": "possuiOrdem"
+  },
+  {
+   "source": "TG-01",
+   "target": "4000142",
+   "predicado": "possuiOrdem"
+  },
+  {
+   "source": "TR-07",
+   "target": "4000135",
+   "predicado": "possuiOrdem"
+  },
+  {
+   "source": "BCS-P07",
+   "target": "4000117",
+   "predicado": "possuiOrdem"
+  },
+  {
+   "source": "C-201.MANCAL_LOA",
+   "target": "10004521",
+   "predicado": "registradoEm"
+  },
+  {
+   "source": "10004521",
+   "target": "4000131",
+   "predicado": "originou"
+  },
+  {
+   "source": "TR-07.BUCHHOLZ",
+   "target": "10004530",
+   "predicado": "registradoEm"
+  },
+  {
+   "source": "10004530",
+   "target": "4000135",
+   "predicado": "originou"
+  },
+  {
+   "source": "4000123",
+   "target": "100045",
+   "predicado": "requerMaterial"
+  },
+  {
+   "source": "4000131",
+   "target": "100052",
+   "predicado": "requerMaterial"
+  },
+  {
+   "source": "4000142",
+   "target": "100210",
+   "predicado": "requerMaterial"
+  },
+  {
+   "source": "4000135",
+   "target": "100320",
+   "predicado": "requerMaterial"
+  },
+  {
+   "source": "100045",
+   "target": "EST-100045-2100",
+   "predicado": "possuiEstoque"
+  },
+  {
+   "source": "EST-100045-2100",
+   "target": "2100",
+   "predicado": "armazenadoEm"
+  },
+  {
+   "source": "100052",
+   "target": "EST-100052-2300",
+   "predicado": "possuiEstoque"
+  },
+  {
+   "source": "EST-100052-2300",
+   "target": "2300",
+   "predicado": "armazenadoEm"
+  },
+  {
+   "source": "100210",
+   "target": "EST-100210-2200",
+   "predicado": "possuiEstoque"
+  },
+  {
+   "source": "EST-100210-2200",
+   "target": "2200",
+   "predicado": "armazenadoEm"
+  },
+  {
+   "source": "100320",
+   "target": "EST-100320-2500",
+   "predicado": "possuiEstoque"
+  },
+  {
+   "source": "EST-100320-2500",
+   "target": "2500",
+   "predicado": "armazenadoEm"
+  },
+  {
+   "source": "100045",
+   "target": "2300",
+   "predicado": "disponivelEm"
+  },
+  {
+   "source": "ECOMP-SUL",
+   "target": "CT-GAS-2026-014",
+   "predicado": "entregaPor"
+  },
+  {
+   "source": "CT-GAS-2026-014",
+   "target": "UTE-ATL",
+   "predicado": "abastece"
+  },
+  {
+   "source": "UTE-ATL",
+   "target": "DESP-UTE-ATL",
+   "predicado": "cumpreDespacho"
+  },
+  {
+   "source": "TG-01",
+   "target": "DESP-UTE-ATL",
+   "predicado": "contribuiPara"
+  },
+  {
+   "source": "CAMPO-SUL",
+   "target": "PROD-DIA",
+   "predicado": "contribuiPara"
+  },
+  {
+   "source": "CAMPO-NORTE",
+   "target": "PROD-DIA",
+   "predicado": "contribuiPara"
+  },
+  {
+   "source": "CAMPO-LESTE",
+   "target": "PROD-DIA",
+   "predicado": "contribuiPara"
+  },
+  {
+   "source": "TR-07",
+   "target": "CLI-0091",
+   "predicado": "atende"
+  },
+  {
+   "source": "TR-07",
+   "target": "CLI-RES-BARRA",
+   "predicado": "atende"
+  },
+  {
+   "source": "TR-03",
+   "target": "CLI-ETA-CENTRO",
+   "predicado": "atende"
+  },
+  {
+   "source": "TR-14",
+   "target": "CLI-IND-LAGOS",
+   "predicado": "atende"
+  },
+  {
+   "source": "4000123",
+   "target": "C-201.SELO_SECO",
+   "predicado": "inspeciona"
+  },
+  {
+   "source": "C-201.SELO_SECO",
+   "target": "100045",
+   "predicado": "usaMaterial"
+  },
+  {
+   "source": "C-201",
+   "target": "TG-01",
+   "predicado": "forneceGasPara"
+  },
+  {
+   "source": "TG-01",
+   "target": "TR-07",
+   "predicado": "alimentaEnergia"
+  }
+ ],
+ "caminho": [
+  "ECOMP-SUL.C-201.VIB.MANCAL_LOA",
+  "C-201.MANCAL_LOA",
+  "C-201",
+  "4000123",
+  "C-201.SELO_SECO",
+  "100045",
+  "2300",
+  "TG-01",
+  "TR-07",
+  "CLI-0091"
+ ],
+ "ramos": [
+  [
+   "ECOMP-SUL.C-201.VIB.MANCAL_LOA",
+   "C-201.MANCAL_LOA",
+   "C-201",
+   "4000123",
+   "C-201.SELO_SECO",
+   "100045",
+   "2300"
+  ],
+  [
+   "C-201",
+   "TG-01",
+   "TR-07",
+   "CLI-0091"
+  ]
+ ]
+}
