@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Html } from '@react-three/drei';
 import { usePoll } from '../api/hooks';
+import { usePadroes } from '../api/padroes';
 import type { Componente, ComponenteContexto, Equipamento, Live, Tag, Trend } from '../api/types';
 import { TwinScene, MODELS } from '../scenes/TwinScene';
 import type { TwinCtxValue, TwinState, V3 } from '../models/kit';
@@ -310,7 +311,8 @@ function HeroCard({ id, active }: { id: string; active: boolean }) {
 }
 
 export default function TwinPage({ equipamentoId }: { equipamentoId?: string }) {
-  const id = equipamentoId && equipamentoId.length ? equipamentoId : 'C-201';
+  const padroes = usePadroes();
+  const id = equipamentoId && equipamentoId.length ? equipamentoId : padroes.data?.gemeo ?? HERO_IDS[0];
   const eq = usePoll<Equipamento>(`/api/equipamentos/${encodeURIComponent(id)}`, 0);
   const live = usePoll<Live>(`/api/live/${encodeURIComponent(id)}`, 2000);
   const [selected, setSelected] = useState<string | null>(null);
@@ -387,7 +389,7 @@ export default function TwinPage({ equipamentoId }: { equipamentoId?: string }) 
         <div>
           <div className="h-title">{eq.data.nome}</div>
           <div className="muted" style={{ margin: '8px 0 14px' }}>Gêmeo 3D detalhado disponível apenas para os ativos críticos.</div>
-          <button className="btn" onClick={() => navigate('gemeo', 'C-201')}>Abrir C-201</button>
+          <button className="btn" onClick={() => navigate('gemeo', padroes.data?.gemeo ?? HERO_IDS[0])}>Abrir o equipamento de maior risco</button>
         </div>
       </div>
     );

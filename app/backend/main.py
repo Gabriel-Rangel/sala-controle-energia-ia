@@ -180,13 +180,22 @@ def contexto(cid: str):
 
 # ------------------------------------------------------------------ grafo (OntoBricks)
 @app.get("/api/grafo")
-def grafo(foco: str | None = "C-201", hops: int = 2):
-    return graph.subgrafo(foco, max(1, min(hops, 3)))
+def grafo(foco: str | None = None, hops: int = 2):
+    return graph.subgrafo(foco or graph.origem_padrao(), max(1, min(hops, 3)))
 
 
 @app.get("/api/grafo/cascata")
-def cascata(origem: str = "C-201"):
+def cascata(origem: str | None = None):
     return graph.cascata(origem)
+
+
+@app.get("/api/padroes")
+def padroes():
+    """Seleções iniciais das telas, calculadas dos dados (nada fixo no frontend)."""
+    def build():
+        o = graph.origem_padrao()
+        return {"origem": o, "sintoma": agents.sintoma_padrao() or o, "gemeo": o}
+    return cache.get("padroes", 5.0, build)
 
 
 # ------------------------------------------------------------------ simulador
@@ -221,7 +230,7 @@ def sim_status():
 
 # ------------------------------------------------------------------ agentes
 class DiagIn(BaseModel):
-    equipamento_id: str = "TG-01"
+    equipamento_id: str | None = None
 
 
 @app.get("/api/agentes")
@@ -231,7 +240,7 @@ def agentes_painel():
 
 @app.post("/api/agentes/diagnostico")
 def agentes_diag(body: DiagIn):
-    return agents.diagnostico(body.equipamento_id)
+    return agents.diagnostico(body.equipamento_id or agents.sintoma_padrao())
 
 
 @app.post("/api/acoes/{acao_id}/aprovar")

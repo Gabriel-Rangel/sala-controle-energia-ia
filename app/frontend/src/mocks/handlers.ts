@@ -271,13 +271,14 @@ export async function handle<T>(method: string, fullPath: string, body?: unknown
     if (seg[0] === 'live' && seg[1]) return r(live(seg[1]));
     if (seg[0] === 'tags' && seg[1] && seg[2] === 'trend') return r(trend(seg[1], Number(params.get('min') ?? 60)));
     if (seg[0] === 'componentes' && seg[1] && seg[2] === 'contexto') return r(contexto(seg[1]));
-    if (seg[0] === 'grafo' && seg[1] === 'cascata') return r(cascata(params.get('origem') ?? 'C-201'));
-    if (seg[0] === 'grafo') return r(subgrafo(params.get('foco') ?? 'C-201', Math.max(1, Math.min(3, Number(params.get('hops') ?? 2)))));
+    if (seg[0] === 'grafo' && seg[1] === 'cascata') return r(cascata(params.get('origem') || 'C-201'));
+    if (seg[0] === 'grafo') return r(subgrafo(params.get('foco') || 'C-201', Math.max(1, Math.min(3, Number(params.get('hops') ?? 2)))));
     if (seg[0] === 'simulador' && seg[1] === 'status') return r(status());
     if (seg[0] === 'agentes') return r(agentes());
+    if (seg[0] === 'padroes') return r({ origem: 'C-201', sintoma: 'TG-01', gemeo: 'C-201' });
     if (seg[0] === 'genie' && seg[1] === 'config') return r({ embed_url: null });
     if (seg[0] === 'config')
-      return r({ ontobricks_url: 'https://ontobricks-atlantica.example.databricksapps.com/?grafo=atlantica&foco=C-201' });
+      return r({ ontobricks_url: '' });
   }
   if (method === 'POST') {
     if (seg[0] === 'simulador') {

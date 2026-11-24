@@ -6,7 +6,7 @@ from _comum import args
 from databricks.sdk import WorkspaceClient
 
 A = args("warehouse_id", "app_sp", "titulo")
-TITULO = A.titulo or "Sala de Controle — Operação, Manutenção e Despacho"
+TITULO = A.titulo or f"Sala de Controle — {A.catalog}.{A.schema}"
 C = f"`{A.catalog}`.`{A.schema}`"
 CI = f"{A.catalog}.{A.schema}"   # identificador sem crases (data_sources/join_specs)
 hid = lambda s: hashlib.md5(s.encode()).hexdigest()

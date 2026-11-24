@@ -5,11 +5,47 @@ from __future__ import annotations
 import os, time, logging
 from datetime import datetime, timezone
 from .db import sql, cache, RAW, T
-from . import model as M
+from typing import NamedTuple
+from .meta import load as meta
 from .simulator import SIM
 
 log = logging.getLogger("atl.live")
-TAGOBJ = {t.tag_id: t for t in M.all_tags()}
+
+
+class TagUC(NamedTuple):
+    """Tag SCADA como está no Unity Catalog (tag_scada): limites de engenharia vêm dos dados, não do cenário."""
+    tag_id: str
+    equipamento_id: str
+    componente_id: str
+    nominal: float
+    alarme: float | None
+    trip: float | None
+    direcao: str
+
+
+def _tags() -> dict:
+    def build():
+        return {t["tag_id"]: TagUC(t["tag_id"], t["equipamento_id"], t["componente_id"], t.get("valor_nominal") or 0.0,
+                                   t.get("limite_alarme"), t.get("limite_trip"), (t.get("direcao_limite") or "alto"))
+                for t in meta()["tag"].values()}
+    return cache.get("tags_uc", 600, build)
+
+
+def severidade(tg: TagUC, v: float) -> int:
+    """Mesma regra do pipeline (telemetria_ao_vivo.sql): 0 normal, 1 atenção, 2 alarme, 3 trip."""
+    if tg.alarme is None or v is None:
+        return 0
+    if tg.direcao == "baixo":
+        if tg.trip is not None and v <= tg.trip:
+            return 3
+        if v <= tg.alarme:
+            return 2
+        return 1 if v <= tg.alarme + (tg.nominal - tg.alarme) * 0.25 else 0
+    if tg.trip is not None and v >= tg.trip:
+        return 3
+    if v >= tg.alarme:
+        return 2
+    return 1 if v >= tg.alarme - (tg.alarme - tg.nominal) * 0.25 else 0
 FONTE = os.getenv("LIVE_FONTE", "auto")   # auto = Delta (Zerobus) com fallbacks; memoria = só o simulador local (testes)
 
 
@@ -28,6 +64,7 @@ def _from_history():
 def estado() -> dict:
     """{tag_id: {"valor", "ts", "severidade"}} + fonte. Cache de 2 s compartilhado por todos os endpoints."""
     def build():
+        TAGOBJ = _tags()
         fonte, vals = "delta", {}
         try:
             vals = {} if FONTE == "memoria" else _from_delta()
@@ -48,12 +85,13 @@ def estado() -> dict:
         out = {}
         for tid, (v, ts) in vals.items():
             tg = TAGOBJ.get(tid)
-            out[tid] = {"valor": v, "ts": ts, "severidade": M.severidade(tg, v) if tg and v is not None else 0}
+            out[tid] = {"valor": v, "ts": ts, "severidade": severidade(tg, v) if tg and v is not None else 0}
         return {"tags": out, "fonte": fonte, "ts": datetime.now(timezone.utc).isoformat()}
     return cache.get("estado", 2.0, build)
 
 
 def sev_componentes(tags: dict) -> dict:
+    TAGOBJ = _tags()
     out = {}
     for tid, st in tags.items():
         tg = TAGOBJ.get(tid)
@@ -63,6 +101,7 @@ def sev_componentes(tags: dict) -> dict:
 
 
 def sev_equipamentos(tags: dict) -> dict:
+    TAGOBJ = _tags()
     out = {}
     for tid, st in tags.items():
         tg = TAGOBJ.get(tid)
@@ -73,6 +112,7 @@ def sev_equipamentos(tags: dict) -> dict:
 
 def risco_equipamento(eid: str, tags: dict) -> float:
     """0..1: severidade máxima pesada + quanto os tags andaram em direção ao trip."""
+    TAGOBJ = _tags()
     best = 0.0
     for tid, st in tags.items():
         tg = TAGOBJ.get(tid)

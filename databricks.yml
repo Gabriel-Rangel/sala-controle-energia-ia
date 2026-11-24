@@ -40,8 +40,8 @@ variables:
     description: ID do banco no branch production do projeto Lakebase.
     default: databricks-postgres
   genie_space_title:
-    description: Título do espaço Genie (o job de setup cria/atualiza por este título).
-    default: Sala de Controle — Operação, Manutenção e Despacho
+    description: Título do espaço Genie (o job de setup cria/atualiza por este título; o app o localiza por ele).
+    default: Sala de Controle — ${var.catalog}.${var.schema}
   ontobricks_url:
     description: URL do app OntoBricks (opcional). __unset__ = botão "Abrir no OntoBricks" escondido.
     default: __unset__

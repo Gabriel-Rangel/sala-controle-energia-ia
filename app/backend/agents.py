@@ -38,9 +38,28 @@ def _vizinhos(eid, direcao):
     return [f["destino_equipamento_id"] for f in m["fluxo_equipamento"] if f["origem_equipamento_id"] == eid]
 
 
+def _tag_por_sigla(eid, sigla):
+    return next((t["tag_id"] for t in meta()["tag"].values() if t["equipamento_id"] == eid and t.get("sigla") == sigla), None)
+
+
 def _mw(st, eid):
-    tid = f"UTE-ATL.{eid}.MW.GERADOR"
-    return st.get(tid, {}).get("valor")
+    tid = _tag_por_sigla(eid, "MW")
+    return st.get(tid, {}).get("valor") if tid else None
+
+
+def sintoma_padrao() -> str | None:
+    """Sintoma de negócio mais evidente: maior déficit de geração vs despacho do ONS; sem déficit, o equipamento de maior risco."""
+    m, st = meta(), live.estado()["tags"]
+    deficits = []
+    for d in m["despacho"]:
+        ger = _mw(st, d["equipamento_id"])
+        if ger is not None:
+            deficits.append((d["mw_despachado"] - ger, d["equipamento_id"]))
+    deficits.sort(reverse=True)
+    if deficits and deficits[0][0] > 1:
+        return deficits[0][1]
+    from .graph import origem_padrao
+    return origem_padrao()
 
 
 def pld_atual():
@@ -82,15 +101,19 @@ def fatos(eid: str) -> dict:
         pld = pld_atual()
         neg = {"mw_despachado": desp[eid], "mw_gerado": round(ger, 1), "deficit_mw": round(deficit, 1), "pld_rs_mwh": pld,
                "exposicao_rs_h": round(deficit * pld), "exposicao_rs_dia": round(deficit * pld * 24)}
-    # gás entregue pela ECOMP Sul vs contrato firme (take-or-pay) e risco regulatório na distribuição
-    vaz_sul = sum((st.get(f"ECOMP-SUL.{c}.VAZAO.SKID") or {}).get("valor") or 0 for c in ("C-201", "C-202"))
-    ct_sul = next((c for c in m["contrato"] if c["origem_instalacao_id"] == "ECOMP-SUL"), None)
-    if ct_sul and vaz_sul:
-        entregue_util = vaz_sul * 0.58      # parcela da ECOMP Sul destinada à UTE
-        minimo = ct_sul["volume_mmm3_dia"] * ct_sul["take_or_pay_pct"]
-        neg["gas_para_ute_mmm3_d"] = round(entregue_util, 2)
-        neg["minimo_contratual_mmm3_d"] = round(minimo, 2)
-        neg["risco_take_or_pay_rs_dia"] = round(ct_sul["penalidade_dia_rs"] * min(1.0, max(0.0, (minimo - entregue_util) / minimo) * 6), 0)
+    # gás entregue pelos equipamentos a montante vs contrato firme (take-or-pay) com destino na instalação do sintoma
+    inst_eid = m["equipamento"][eid]["instalacao_id"]
+    for ct in m["contrato"]:
+        if ct.get("destino") != inst_eid:
+            continue
+        fornecedores = [e for e in envolvidos if e != eid and m["equipamento"].get(e, {}).get("instalacao_id") == ct["origem_instalacao_id"]]
+        entregue = sum((st.get(_tag_por_sigla(e, "VAZAO")) or {}).get("valor") or 0 for e in fornecedores)
+        minimo = (ct.get("volume_mmm3_dia") or 0) * (ct.get("take_or_pay_pct") or 0)
+        if entregue and minimo:
+            neg["gas_entregue_mmm3_d"] = round(entregue, 2)
+            neg["minimo_contratual_mmm3_d"] = round(minimo, 2)
+            neg["risco_take_or_pay_rs_dia"] = round(ct["penalidade_dia_rs"] * min(1.0, max(0.0, (minimo - entregue) / minimo) * 6), 0)
+            break
     uc = sum(c["unidades_consumidoras"] for j in jusante for c in m["cliente"] if c["equipamento_id"] == j["equipamento"])
     if uc:
         neg["unidades_consumidoras_em_risco"] = uc
@@ -104,24 +127,26 @@ def fatos(eid: str) -> dict:
             "clientes_impactados": clientes, "negocio": neg, "cenario_progresso": SIM.p()}
 
 
-PROMPT = """Você é o orquestrador de 3 agentes da Sala de Controle da Atlântica Energia (empresa fictícia integrada gas-to-wire):
+PROMPT = """Você é o orquestrador de 3 agentes da Sala de Controle de uma empresa integrada de energia (gás, geração e distribuição):
 - agente "saude" = Saúde de Ativos (SCADA + SAP PM); agente "despacho" = Produção & Despacho (ONS, PLD, contratos);
 - agente "rede" = Rede (transformadores, DEC/FEC, clientes).
 Com base SOMENTE nos FATOS abaixo, produza um diagnóstico 360° em português do Brasil, objetivo, para executivos.
 Regras:
 - Seja assertivo e conciso, linguagem de sala de controle. 4 a 5 passos, cada "texto" com no máximo 220 caracteres,
   citando os números dos fatos (valor vs limite, nº da OS, nº do material, centro com estoque). Números no formato brasileiro.
-- Siga a cadeia: efeito no negócio (despacho/PLD) → causa física a montante (C-201: mancal LOA e selo seco) → SAP (OS vencida,
-  sobressalente e onde está) → impacto a jusante (TR-07, clientes prioritários).
+- Siga a cadeia: efeito no negócio (despacho/PLD, contratos) → causa física a montante (o equipamento e o componente em alarme
+  nos FATOS) → SAP (OS vencida, sobressalente e onde está) → impacto a jusante (equipamentos e clientes prioritários).
+- Se os FATOS não mostrarem alarme a montante, diga que a causa não foi confirmada nos dados e proponha inspeção.
 - 3 a 4 ações ordenadas por impacto_rs = R$ evitados em 24 h, usando exposicao_rs_dia, risco_take_or_pay_rs_dia e
   estimativa_regulatoria_rs dos fatos (some as parcelas que a ação de fato evita). "detalhe" com no máximo 160 caracteres.
-- Inclua sempre 1 ação operacional imediata de baixo risco, sem aprovação (ex.: elevar carga do C-202 e usar o linepack
-  do gasoduto para recompor a pressão da TG-01), além das ações de manutenção/logística/rede que exigem aprovação.
+- Inclua sempre 1 ação operacional imediata de baixo risco, sem aprovação (por exemplo, redistribuir carga entre equipamentos
+  redundantes citados nos FATOS), além das ações de manutenção/logística/rede que exigem aprovação.
+- Em cada ação, "equipamento_id" é o equipamento onde a ação acontece (um dos ids dos FATOS).
 - "causa_raiz" em 1 frase de no máximo 200 caracteres.
 - Ações de manutenção, abertura de OS no SAP, logística de sobressalente e manobras de rede: requer_aprovacao=true.
   Ajustes operacionais de baixo risco: requer_aprovacao=false.
 - Não invente dados ausentes. Responda APENAS com um objeto JSON válido (sem markdown, sem comentários), exatamente com as chaves:
-{"passos":[{"agente":"despacho","texto":"..."}],"causa_raiz":"...","acoes":[{"id":"A1","titulo":"...","detalhe":"...","impacto_rs":123456,"risco":"baixo","requer_aprovacao":false,"tipo":"operacao"}]}
+{"passos":[{"agente":"despacho","texto":"..."}],"causa_raiz":"...","acoes":[{"id":"A1","titulo":"...","detalhe":"...","impacto_rs":123456,"risco":"baixo","requer_aprovacao":false,"tipo":"operacao","equipamento_id":"..."}]}
 Valores permitidos: agente ∈ saude|despacho|rede; risco ∈ baixo|medio|alto; tipo ∈ operacao|manutencao|logistica|comercial|rede.
 FATOS:
 """
@@ -132,11 +157,12 @@ SCHEMA = {"type": "object", "additionalProperties": False, "required": ["passos"
                "properties": {"agente": {"type": "string", "enum": ["saude", "despacho", "rede"]}, "texto": {"type": "string"}}}},
     "causa_raiz": {"type": "string"},
     "acoes": {"type": "array", "items": {"type": "object", "additionalProperties": False,
-              "required": ["id", "titulo", "detalhe", "impacto_rs", "risco", "requer_aprovacao", "tipo"],
+              "required": ["id", "titulo", "detalhe", "impacto_rs", "risco", "requer_aprovacao", "tipo", "equipamento_id"],
               "properties": {"id": {"type": "string"}, "titulo": {"type": "string"}, "detalhe": {"type": "string"},
                              "impacto_rs": {"type": "number"}, "risco": {"type": "string", "enum": ["baixo", "medio", "alto"]},
                              "requer_aprovacao": {"type": "boolean"},
-                             "tipo": {"type": "string", "enum": ["operacao", "manutencao", "logistica", "comercial", "rede"]}}}}}}
+                             "tipo": {"type": "string", "enum": ["operacao", "manutencao", "logistica", "comercial", "rede"]},
+                             "equipamento_id": {"type": "string"}}}}}}
 
 
 def _text(content) -> str:
@@ -169,9 +195,20 @@ def _llm(fx: dict) -> dict | None:
     return None
 
 
+def _causa(fx: dict):
+    """Equipamento e alarme mais graves a montante do sintoma (ou no próprio sintoma)."""
+    rank = ["normal", "atenção", "alarme", "trip"]
+    cands = [(e, al[0]) for e, al in fx["alarmes"].items() if al]
+    if not cands:
+        return None, None
+    montante = [c for c in cands if c[0] != fx["equipamento"]] or cands
+    return max(montante, key=lambda c: (rank.index(c[1]["severidade"]), len(fx["alarmes"][c[0]])))
+
+
 def _fallback(fx: dict) -> dict:
+    """Diagnóstico determinístico, montado só a partir dos fatos (usado se os endpoints de LLM falharem)."""
     neg, passos, acoes = fx["negocio"], [], []
-    if neg:
+    if neg.get("mw_despachado"):
         passos.append({"agente": "despacho", "texto": f"{fx['nome']} gera {neg['mw_gerado']} MW contra {neg['mw_despachado']} MW "
                                                       f"despachados pelo ONS: déficit de {neg['deficit_mw']} MW com PLD de R$ {neg['pld_rs_mwh']:.0f}/MWh."})
     for e, al in fx["alarmes"].items():
@@ -184,17 +221,35 @@ def _fallback(fx: dict) -> dict:
         if j["alertas"]:
             passos.append({"agente": "rede", "texto": f"{j['equipamento']} a jusante já opera em {j['alertas'][0]['grandeza'].lower()} "
                                                       f"{j['alertas'][0]['valor']} {j['alertas'][0]['unidade']}."})
-    exp = neg.get("exposicao_rs_dia", 300000) if neg else 300000
-    acoes = [{"id": "A1", "titulo": "Usar linepack e redistribuir gás do C-202", "detalhe": "Elevar carga do C-202 para recompor a pressão de suprimento da TG-01.",
-              "impacto_rs": round(exp * 0.55), "risco": "baixo", "requer_aprovacao": False, "tipo": "operacao"},
-             {"id": "A2", "titulo": "Abrir OS corretiva no C-201 (selo seco + mancal LOA)", "detalhe": "Antecipar a OS 4000123 para a próxima janela de 14 h.",
-              "impacto_rs": round(exp * 0.35), "risco": "medio", "requer_aprovacao": True, "tipo": "manutencao"},
-             {"id": "A3", "titulo": "Transferir selo seco 100045 da Base Macaé", "detalhe": "Único item em estoque; reservar e despachar para a ECOMP Sul.",
-              "impacto_rs": round(exp * 0.2), "risco": "baixo", "requer_aprovacao": True, "tipo": "logistica"},
-             {"id": "A4", "titulo": "Transferir carga do TR-07 para o TR-08", "detalhe": "Reduzir o carregamento do TR-07 abaixo de 90% no pico.",
-              "impacto_rs": round(exp * 0.1), "risco": "medio", "requer_aprovacao": True, "tipo": "rede"}]
-    return {"passos": passos[:6], "causa_raiz": "Degradação do mancal LOA e do selo seco do C-201 reduz a pressão de gás da TG-01, que entra em derate.",
-            "acoes": acoes}
+    exp = (neg.get("exposicao_rs_dia") or 0) + (neg.get("risco_take_or_pay_rs_dia") or 0) or 250000
+    ce, ca = _causa(fx)
+    if not ce:
+        return {"passos": passos[:6] or [{"agente": "saude", "texto": "Nenhum alarme ativo nos equipamentos relacionados."}],
+                "causa_raiz": f"Causa não confirmada nos dados: nenhum alarme a montante de {fx['equipamento']}.",
+                "acoes": [{"id": "A1", "titulo": f"Inspecionar {fx['equipamento']}", "detalhe": "Inspeção em campo para confirmar a causa do sintoma.",
+                           "impacto_rs": round(exp * 0.2), "risco": "baixo", "requer_aprovacao": True, "tipo": "manutencao",
+                           "equipamento_id": fx["equipamento"]}]}
+    acoes.append({"id": "A1", "titulo": f"Reduzir a carga do {ce} e redistribuir para redundantes",
+                  "detalhe": f"Ajuste operacional imediato enquanto {ca['componente'].lower()} está em {ca['severidade']}.",
+                  "impacto_rs": round(exp * 0.5), "risco": "baixo", "requer_aprovacao": False, "tipo": "operacao", "equipamento_id": ce})
+    os_ce = next((o for o in fx["ordens_abertas"] if o["equipamento_id"] == ce and o.get("atrasada")), None)
+    acoes.append({"id": "A2", "titulo": (f"Antecipar a OS {os_ce['ordem_id']} no {ce}" if os_ce else f"Abrir OS corretiva no {ce} ({ca['componente']})"),
+                  "detalhe": "Intervenção na próxima janela de manutenção.", "impacto_rs": round(exp * 0.35), "risco": "medio",
+                  "requer_aprovacao": True, "tipo": "manutencao", "equipamento_id": ce})
+    for mt in fx["materiais"]:
+        com = [x for x in mt["estoque"] if x["quantidade"] > 0]
+        if com:
+            c = max(com, key=lambda x: x["quantidade"])
+            acoes.append({"id": "A3", "titulo": f"Reservar {mt['descricao']} em {c['centro_nome']}",
+                          "detalhe": f"{c['quantidade']} un. disponíveis no centro {c['centro']}; despachar para a intervenção.",
+                          "impacto_rs": round(exp * 0.2), "risco": "baixo", "requer_aprovacao": True, "tipo": "logistica", "equipamento_id": ce})
+            break
+    jal = next((j for j in fx["jusante"] if j["alertas"]), None)
+    if jal:
+        acoes.append({"id": "A4", "titulo": f"Aliviar a carga do {jal['equipamento']}", "detalhe": "Manobra planejada para proteger clientes prioritários.",
+                      "impacto_rs": round(exp * 0.1), "risco": "medio", "requer_aprovacao": True, "tipo": "rede", "equipamento_id": jal["equipamento"]})
+    return {"passos": passos[:6], "causa_raiz": f"{ca['componente']} do {ce} em {ca['severidade']} ({ca['grandeza'].lower()} {ca['valor']} {ca['unidade']}) "
+                                                f"explica o sintoma em {fx['equipamento']}.", "acoes": acoes}
 
 
 def diagnostico(eid: str) -> dict:
@@ -211,7 +266,7 @@ def diagnostico(eid: str) -> dict:
     out["acoes"].sort(key=lambda a: -a["impacto_rs"])
     out.update({"run_id": run_id, "equipamento_id": eid, "fatos": {"negocio": fx["negocio"], "envolvidos": fx["envolvidos"]},
                 "modelo": out.get("modelo", "deterministico"), "ts": datetime.now(timezone.utc).isoformat()})
-    _ACOES.update({a["id"]: {**a, "equipamento_id": eid, "run_id": run_id} for a in out["acoes"]})
+    _ACOES.update({a["id"]: {**a, "alvo": a.get("equipamento_id"), "equipamento_id": eid, "run_id": run_id} for a in out["acoes"]})
     if pg_available():
         try:
             pg("INSERT INTO sala.diagnostico(run_id, equipamento_id, payload) VALUES (%s,%s,%s)", (run_id, eid, json.dumps(out, default=str)))
@@ -225,21 +280,35 @@ def diagnostico(eid: str) -> dict:
 
 
 _ACOES: dict[str, dict] = {}
+
+
+def _alvo(a: dict):
+    """Equipamento e componente da OS: o equipamento indicado na ação (ou o do diagnóstico) e o componente mais grave dele."""
+    m = meta()
+    eq = a.get("alvo") if a.get("alvo") in m["equipamento"] else a.get("equipamento_id")
+    st = live.estado()["tags"]
+    sev = live.sev_componentes(st)
+    comps = [c["componente_id"] for c in m["comp_por_eq"].get(eq, [])]
+    comp = max(comps, key=lambda c: sev.get(c, 0), default=None)
+    return eq, (comp if comp and sev.get(comp, 0) > 0 else None)
 _seq = [4000187]
 
 
 def aprovar(acao_id: str, usuario: str = "operador") -> dict:
-    a = _ACOES.get(acao_id, {"id": acao_id, "titulo": "Ação", "equipamento_id": "C-201", "tipo": "manutencao"})
+    a = _ACOES.get(acao_id)
+    if not a:
+        raise KeyError(f"ação {acao_id} não encontrada; rode o diagnóstico de novo")
     ordem = None
     if a.get("tipo") in ("manutencao", "logistica", "rede") or a.get("requer_aprovacao"):
         _seq[0] += 1
         ordem = str(_seq[0])
         try:   # "write-back" no SAP simulado: a OS nasce na mesma tabela governada que Genie e o grafo leem
-            comp = "C-201.SELO_SECO" if a.get("equipamento_id") == "C-201" or "selo" in a.get("titulo", "").lower() else None
+            eq, comp = _alvo(a)
+            ct = next((o.get("centro_trabalho") for o in meta()["ordem"] if o["equipamento_id"] == eq and o.get("centro_trabalho")), "MANUTENCAO")
             sql(f"""INSERT INTO {T('ordem_servico')} (ordem_id, tipo_ordem, descricao_tipo, equipamento_id, componente_id, descricao,
                         status_sistema, prioridade, data_planejada, data_conclusao, centro_trabalho, custo_estimado_rs, nota_id, atrasada)
-                    VALUES (:o, 'PM01', 'Corretiva', :e, :c, :d, 'LIB', 1, current_date(), NULL, 'MEC-ECOMP', 46000, NULL, false)""",
-                {"o": ordem, "e": "C-201" if comp else a.get("equipamento_id", "C-201"), "c": comp, "d": a.get("titulo", "")[:120]})
+                    VALUES (:o, 'PM01', 'Corretiva', :e, :c, :d, 'LIB', 1, current_date(), NULL, :ct, 46000, NULL, false)""",
+                {"o": ordem, "e": eq, "c": comp, "d": a.get("titulo", "")[:120], "ct": ct})
         except Exception as e:
             log.warning("não gravou OS no Delta: %s", e)
     if pg_available():

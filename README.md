@@ -69,7 +69,7 @@ Abra o app e clique no **🔥** no canto superior direito para começar a onda d
 | `pipeline_continuous` | não | `false` | `true` mantém o estado ao vivo atualizado para o Genie (consome mais) |
 | `starting_timestamp` | não | `1970-01-01T00:00:00Z` | Num full refresh, ignora telemetria anterior a este instante |
 | `ontobricks_url` | não | `__unset__` | URL do app OntoBricks (opcional; veja abaixo) |
-| `genie_space_title` | não | `Sala de Controle — Operação, Manutenção e Despacho` | Título usado para criar e localizar o espaço Genie |
+| `genie_space_title` | não | `Sala de Controle — <catálogo>.<schema>` | Título usado para criar e localizar o espaço Genie |
 
 ## Rodar passo a passo
 

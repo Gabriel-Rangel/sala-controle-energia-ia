@@ -197,11 +197,85 @@ HOP_TXT = {
 SEV = {0: "normal", 1: "atenção", 2: "alarme", 3: "trip"}
 
 
-def cascata(origem: str = "C-201") -> dict:
-    ramos = {
-        "C-201": [["ECOMP-SUL.C-201.VIB.MANCAL_LOA", "C-201.MANCAL_LOA", "C-201", "4000123", "C-201.SELO_SECO", "100045", "2300"],
-                  ["C-201", "TG-01", "TR-07", "CLI-0091"]],
-    }.get(origem, [[origem]])
+def origem_padrao() -> str | None:
+    """Equipamento de maior risco agora (telemetria × limites do UC); empate → criticidade A, depois id."""
+    m, st = meta(), live.estado()["tags"]
+    if not m["equipamento"]:
+        return None
+    eqs = sorted(m["equipamento"].values(), key=lambda e: e["equipamento_id"])
+    return max(eqs, key=lambda e: (live.risco_equipamento(e["equipamento_id"], st), e.get("criticidade") == "A"))["equipamento_id"]
+
+
+def _ramo_manutencao(eid: str, m: dict, st: dict, sc: dict) -> list[str]:
+    """tag mais grave → componente → equipamento → OS aberta (atrasada primeiro) → componente da OS → material → centro com estoque."""
+    ramo = []
+    tags = [t for t in m["tag"].values() if t["equipamento_id"] == eid and t["tag_id"] in st]
+    tags.sort(key=lambda t: (-st[t["tag_id"]]["severidade"], t["tag_id"]))
+    comp = None
+    if tags and st[tags[0]["tag_id"]]["severidade"] > 0:
+        ramo += [tags[0]["tag_id"], tags[0]["componente_id"]]
+        comp = tags[0]["componente_id"]
+    ramo.append(eid)
+    ordens = [o for o in m["ordem"] if o["equipamento_id"] == eid and o["status_sistema"] != "ENCE"]
+    ordens.sort(key=lambda o: (not o.get("atrasada"), o.get("componente_id") != comp, str(o.get("data_planejada"))))
+    if ordens:
+        o = ordens[0]
+        ramo.append(o["ordem_id"])
+        if o.get("componente_id"):
+            comp = o["componente_id"]
+            if comp not in ramo:
+                ramo.append(comp)
+    if comp is None:   # sem alarme nem OS: componente mais grave do equipamento
+        cs = [c["componente_id"] for c in m["comp_por_eq"].get(eid, [])]
+        comp = max(cs, key=lambda c: sc.get(c, 0), default=None)
+    mat = m["componente"].get(comp, {}).get("material_id") if comp else None
+    if mat:
+        ramo.append(mat)
+        est = [x for x in m["estoque"] if x["material_id"] == mat and x["quantidade"] > 0]
+        if est:
+            ramo.append(max(est, key=lambda x: x["quantidade"])["centro"])
+    return ramo
+
+
+def _ramo_impacto(eid: str, m: dict) -> list[str]:
+    """Caminho a jusante (fluxo de gás/energia) até o cliente prioritário mais exposto."""
+    dest = defaultdict(list)
+    for f in m["fluxo_equipamento"]:
+        dest[f["origem_equipamento_id"]].append(f["destino_equipamento_id"])
+    clientes = defaultdict(list)
+    for c in m["cliente"]:
+        clientes[c["equipamento_id"]].append(c)
+    prev, q, achados = {eid: None}, deque([eid]), []
+    while q:
+        u = q.popleft()
+        for c in clientes.get(u, []):
+            achados.append((u, c))
+        for v in dest.get(u, []):
+            if v not in prev:
+                prev[v] = u
+                q.append(v)
+    if not achados:
+        u = max(prev, key=lambda x: len(_caminho(prev, x)))   # sem cliente: até onde o fluxo chega
+        return _caminho(prev, u)
+    essencial = lambda c: any(k in (str(c.get("tipo_cliente", "")) + " " + str(c.get("nome", ""))).lower() for k in ("hospital", "saúde", "saude"))
+    u, c = max(achados, key=lambda x: (bool(x[1].get("prioritario")), essencial(x[1]), x[1].get("unidades_consumidoras") or 0))
+    return _caminho(prev, u) + [c["cliente_id"]]
+
+
+def _caminho(prev: dict, u: str) -> list[str]:
+    out = []
+    while u is not None:
+        out.append(u)
+        u = prev[u]
+    return out[::-1]
+
+
+def cascata(origem: str | None = None) -> dict:
+    """Cascata de impacto calculada a partir dos dados: ramo 1 = manutenção e suprimentos; ramo 2 = impacto a jusante."""
+    m, st = meta(), live.estado()["tags"]
+    origem = origem if origem in m["equipamento"] else origem_padrao()
+    sc = live.sev_componentes(st)
+    ramos = [r for r in (_ramo_manutencao(origem, m, st, sc), _ramo_impacto(origem, m)) if len(r) > 1] or [[origem]]
     ids = []
     for r in ramos:
         for i in r:
@@ -215,16 +289,51 @@ def cascata(origem: str = "C-201") -> dict:
                 keep.add(b)
     sub = _decorate({k: nodes[k] for k in keep if k in nodes})
     byid = {n["id"]: n for n in sub}
-    extra = {"C-201": "O compressor C-201 (ECOMP Sul) comprime o gás que alimenta a turbina TG-01.",
-             "TG-01": "Com menos pressão de gás, a TG-01 entra em derate e gera abaixo do despacho do ONS.",
-             "TR-07": "A TG-01 alimenta a SE Barra, onde o TR-07 já opera perto do limite na onda de calor.",
-             "2300": "A Base Macaé tem 1 selo seco em estoque — a Base Norte, mais próxima, tem zero."}
+    extra = _narrativa(ramos, m, st)
     for i in ids:
         n = byid.get(i)
         if not n:
             continue
         tpl = HOP_TXT.get(n["classe"], "{label}.")
         n["descricao"] = extra.get(i) or tpl.format(label=n["label"], sev=SEV.get(n.get("severidade", 0), "normal"),
-                                                   valor=n.get("valor", "—"), descricao=n.get("descricao", n["label"]))
+                                                   valor=(f"{n['valor']:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".") if isinstance(n.get("valor"), (int, float)) else "—"), descricao=n.get("descricao", n["label"]))
     ls = [l for l in links if l["source"] in keep and l["target"] in keep]
-    return {"nodes": sub, "links": ls, "caminho": ids, "ramos": ramos, "fonte": src}
+    return {"nodes": sub, "links": ls, "caminho": ids, "ramos": ramos, "origem": origem, "fonte": src}
+
+
+def _narrativa(ramos: list, m: dict, st: dict) -> dict:
+    """Frase de cada salto, gerada dos dados (fluxos, despacho, estoque, alertas)."""
+    out = {}
+    eqs, ins = m["equipamento"], m["instalacao"]
+    tipo = {(f["origem_equipamento_id"], f["destino_equipamento_id"]): f["tipo_fluxo"] for f in m["fluxo_equipamento"]}
+    desp = {d["equipamento_id"]: d for d in m["despacho"]}
+    sev_eq = live.sev_equipamentos(st)
+    fluxo = {}
+    for r in ramos:
+        for a, b in zip(r, r[1:]):
+            if a in eqs and b in eqs and a not in desp:   # usina: a frase do despacho é mais útil
+                via = "o gás que alimenta" if tipo.get((a, b)) == "gas" else "a energia que abastece"
+                fluxo.setdefault(a, f"fornece {via} {eqs[b]['nome']}")
+    cli = {c["cliente_id"]: c for c in m["cliente"]}
+    for r in ramos:
+        for k, x in enumerate(r):
+            if x in out:
+                continue
+            if x in eqs:
+                nome = f"{eqs[x]['nome']} ({ins.get(eqs[x]['instalacao_id'], {}).get('nome', eqs[x]['instalacao_id'])})"
+                if x in desp:
+                    out[x] = f"{nome} tem despacho do ONS de {desp[x]['mw_despachado']:.0f} MW; o que falta a montante vira geração abaixo do despacho."
+                else:
+                    partes = ([f"já opera em {SEV[sev_eq[x]]} na telemetria"] if sev_eq.get(x, 0) >= 1 else []) + ([fluxo[x]] if x in fluxo else [])
+                    if partes:
+                        out[x] = f"{nome} " + " e ".join(partes) + "."
+            elif x in m["centro"]:
+                mat = r[k - 1] if k > 0 else None
+                zeros = [m["centro"][e["centro"]]["nome_centro"] for e in m["estoque"] if e["material_id"] == mat and e["quantidade"] == 0]
+                q = next((e["quantidade"] for e in m["estoque"] if e["material_id"] == mat and e["centro"] == x), None)
+                out[x] = f"{m['centro'][x]['nome_centro']} tem {q} un. em estoque" + (f"; {', '.join(zeros[:2])} têm zero." if zeros else ".")
+            elif x in cli:
+                c, eq = cli[x], (r[k - 1] if k > 0 else "")
+                out[x] = (f"Na ponta: {c.get('nome', x)} ({c.get('tipo_cliente', 'cliente')}, {c.get('unidades_consumidoras', 0)} UC)"
+                          + (f", atendido pelo {eqs[eq]['nome'] if eq in eqs else eq}." if eq else "."))
+    return out

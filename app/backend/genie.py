@@ -6,7 +6,7 @@ from .db import w
 
 log = logging.getLogger("atl.genie")
 SPACE_ID = os.getenv("GENIE_SPACE_ID", "").strip()
-SPACE_TITLE = os.getenv("GENIE_SPACE_TITLE", "Sala de Controle — Operação, Manutenção e Despacho")
+SPACE_TITLE = os.getenv("GENIE_SPACE_TITLE") or f"Sala de Controle — {os.getenv('CATALOG', 'main')}.{os.getenv('SCHEMA', 'sala_controle')}"
 if SPACE_ID in ("__unset__", "none"):
     SPACE_ID = ""
 

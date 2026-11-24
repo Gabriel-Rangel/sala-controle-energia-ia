@@ -5,6 +5,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { api, ApiError } from '../api/client';
 import { usePoll } from '../api/hooks';
+import { usePadroes } from '../api/padroes';
 import type { AppConfig, Dominio, Grafo, GrafoLink, GrafoNode } from '../api/types';
 import { DOMINIO_COR, DOMINIO_NOME, sevCor } from '../theme';
 import { IconExternal, IconPlay, IconReset, IconSearch, IconSpark } from '../components/Icons';
@@ -190,7 +191,11 @@ export default function GraphPage({ foco: focoParam }: { foco?: string }) {
   const fg = useRef<ForceGraphMethods>();
   const wrap = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 800, h: 600 });
-  const [foco, setFoco] = useState(focoParam || 'C-201');
+  const padroes = usePadroes();
+  const [foco, setFoco] = useState(focoParam || '');
+  useEffect(() => {
+    if (!foco && padroes.data?.origem) setFoco(padroes.data.origem);
+  }, [foco, padroes.data]);
   const [hops, setHops] = useState(2);
   const [graph, setGraph] = useState<{ nodes: GNode[]; links: GLink[] } | null>(null);
   const [raw, setRaw] = useState<Grafo | null>(null);
@@ -283,7 +288,7 @@ export default function GraphPage({ foco: focoParam }: { foco?: string }) {
       try {
         g = await api.get<Grafo>(`/api/grafo/cascata?origem=${encodeURIComponent(foco)}`);
       } catch (e) {
-        if (e instanceof ApiError && e.status === 404 && foco !== 'C-201') g = await api.get<Grafo>('/api/grafo/cascata?origem=C-201');
+        if (e instanceof ApiError && e.status === 404) g = await api.get<Grafo>('/api/grafo/cascata');
         else throw e;
       }
       const ids = new Set(g.nodes.map((n) => n.id));
@@ -540,8 +545,8 @@ export default function GraphPage({ foco: focoParam }: { foco?: string }) {
         <div style={{ position: 'absolute', top: 84, left: 14, zIndex: 6, maxWidth: 460 }}>
           <div className="error-box">
             {erro}{' '}
-            <button className="btn sm" style={{ marginLeft: 8 }} onClick={() => setFoco('C-201')}>
-              Voltar para C-201
+            <button className="btn sm" style={{ marginLeft: 8 }} onClick={() => setFoco(padroes.data?.origem ?? '')}>
+              Voltar ao equipamento de maior risco
             </button>
           </div>
         </div>

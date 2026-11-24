@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api } from '../api/client';
 import { usePoll } from '../api/hooks';
+import { usePadroes } from '../api/padroes';
 import type { Acao, Agente, AgenteEvento, AprovacaoResp, Diagnostico } from '../api/types';
 import { IconAgent, IconBolt, IconCheck, IconHeart, IconSpark, IconTransformer } from '../components/Icons';
 import { SevDot } from '../components/Sev';
@@ -144,7 +145,13 @@ function ActionCard({ a, rank }: { a: Acao; rank: number }) {
 
 export default function AgentsPage() {
   const agentes = usePoll<Agente[]>('/api/agentes', 4000);
-  const [equip, setEquip] = useState('TG-01');
+  const padroes = usePadroes();
+  const equipamentos = usePoll<{ id: string; risco: number }[]>('/api/equipamentos', 0);
+  const [equip, setEquip] = useState('');
+  useEffect(() => {
+    if (!equip && padroes.data?.sintoma) setEquip(padroes.data.sintoma);
+  }, [equip, padroes.data]);
+  const opcoes = equipamentos.data?.length ? equipamentos.data.map((e) => e.id).sort() : [...HERO_IDS];
   const [diag, setDiag] = useState<Diagnostico | null>(null);
   const [running, setRunning] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -167,7 +174,7 @@ export default function AgentsPage() {
     setInstant(false);
     setLastDone(false);
     try {
-      const d = await api.post<Diagnostico>('/api/agentes/diagnostico', { equipamento_id: equip });
+      const d = await api.post<Diagnostico>('/api/agentes/diagnostico', { equipamento_id: equip || null });
       setDiag(d);
       setShown(d.passos.length ? 1 : 0);
     } catch (e) {
@@ -204,7 +211,7 @@ export default function AgentsPage() {
             style={{ height: 36, background: 'var(--bg-deep)', color: 'var(--text)', border: '1px solid var(--line)', borderRadius: 8, padding: '0 10px', fontFamily: 'var(--mono)' }}
             aria-label="Equipamento para diagnóstico"
           >
-            {HERO_IDS.map((id) => (
+            {(opcoes.includes(equip) || !equip ? opcoes : [equip, ...opcoes]).map((id) => (
               <option key={id} value={id}>{id}</option>
             ))}
           </select>
