@@ -75,6 +75,7 @@ Abra o app e clique no **🔥** no canto superior direito para começar a onda d
 
 ## Rodar passo a passo
 
+- **Depois de alterar o código:** rode `./scripts/deploy.sh` de novo, ou `databricks bundle deploy && databricks bundle run sala_controle`. O `bundle run` publica o código novo do app.
 - **Antes de uma demonstração:** rode `databricks bundle run setup` de novo. O histórico de 7 dias volta a terminar "agora", e o job pode ser re-executado sem efeitos colaterais.
 - **Estado ao vivo para o Genie:** enquanto a onda de calor está rodando, o próprio app dispara uma atualização do pipeline a cada ~2 min. A primeira sai cerca de 45 s depois do 🔥. Assim o Genie e os agentes enxergam os alarmes sem o pipeline ficar ligado o tempo todo. Com `pipeline_continuous: true`, o estado é atualizado continuamente, a um custo maior.
 - **App sem dados ao vivo:** acrescente `?mocks=1` à URL. A interface é a mesma, com dados simulados no navegador.
