@@ -20,3 +20,13 @@ def test_reset_volta_ao_normal():
     s = Simulator()
     s.iniciar(); s.reset()
     assert s.status()["fase"] == "normal"
+
+
+def test_pausa_longa_volta_ao_normal(monkeypatch):
+    import backend.simulator as S
+    s = Simulator()
+    s.iniciar(); s.cenario_inicio -= 200
+    s.parar()
+    s._pausa_t -= S.IDLE_SEG + 1      # pausado há mais de IDLE_SEG
+    s.retomar()
+    assert s.status()["fase"] == "normal" and s.status()["pausado"] is False

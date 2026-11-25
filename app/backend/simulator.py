@@ -38,6 +38,8 @@ class Simulator:
 
     # ------------------------------------------------------------ controle
     def tocar(self):
+        if not self.ligado and not self.pausado and self.ultimo_acesso and time.time() - self.ultimo_acesso > IDLE_SEG:
+            self.cenario_inicio = None    # app ficou sem uso: recomeça do normal
         self.ultimo_acesso = time.time()
         if not self.ligado and not self.pausado:
             self.ligado = True
@@ -56,6 +58,9 @@ class Simulator:
         self.ligado = False
 
     def retomar(self):
+        if self.pausado and getattr(self, "_pausa_t", None) and time.time() - self._pausa_t > IDLE_SEG:
+            self.reset()          # pausa longa: o próximo uso começa do cenário normal
+            return
         if self.pausado and self.cenario_inicio is not None and getattr(self, "_pausa_t", None):
             self.cenario_inicio += time.time() - self._pausa_t   # o cenário fica congelado durante a pausa
         self._pausa_t = None
@@ -135,8 +140,10 @@ class Simulator:
         while True:
             t0 = time.time()
             if self.ligado and t0 - self.ultimo_acesso > IDLE_SEG:
-                log.info("telemetria desligada por inatividade")
+                log.info("telemetria desligada por inatividade; cenário volta ao normal")
                 self.ligado = False
+                self.cenario_inicio = None    # quem abrir o app depois começa do zero, não no meio da onda de calor
+                self._pausa_t = None
             if self.ligado:
                 p = self.p()
                 ts_us = int(t0 * 1_000_000)
