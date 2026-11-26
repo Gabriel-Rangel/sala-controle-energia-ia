@@ -11,6 +11,7 @@ include:
 sync:
   exclude:
     - app/frontend/src
+    - agentes
     - docs
     - tests
 
@@ -47,6 +48,9 @@ variables:
     default: __unset__
   ontobricks_triplestore:
     description: View de triplas do OntoBricks (catalogo.schema.view). __unset__ = grafo derivado das PK/FK do Unity Catalog.
+    default: __unset__
+  agent_url:
+    description: URL do app de agentes no Agent Runtime (projeto agentes/, opcional). __unset__ = agentes embutidos no app.
     default: __unset__
   pipeline_continuous:
     description: true = telemetria processada continuamente (Genie vê o estado ao vivo). false = só sob demanda.

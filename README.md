@@ -69,6 +69,7 @@ Abra o app e clique no **🔥** no canto superior direito para começar a onda d
 | `pipeline_continuous` | não | `false` | `false`: o app atualiza o pipeline durante a onda de calor. `true`: atualização contínua (consome mais) |
 | `starting_timestamp` | não | `1970-01-01T00:00:00Z` | Num full refresh, ignora telemetria anterior a este instante |
 | `ontobricks_url` | não | `__unset__` | URL do app OntoBricks (opcional; veja abaixo) |
+| `agent_url` | não | `__unset__` | URL do agente no Agent Runtime (opcional; [docs/agentes.md](docs/agentes.md)) |
 | `genie_space_title` | não | `Sala de Controle — <catálogo>.<schema>` | Título usado para criar e localizar o espaço Genie |
 
 > **Mais de uma instalação no mesmo workspace** (por exemplo, duas pessoas ou dois ambientes): use um nome de target diferente em cada `target.yml` (`dev`, `demo`, `teste`...) e valores próprios de `schema`, `app_name` e `lakebase_project`. O estado do bundle é guardado por usuário e target; com o mesmo target, um deploy passa a gerenciar os recursos do outro.
@@ -91,6 +92,10 @@ Para usar dados reais, alimente as mesmas tabelas a partir das suas fontes. O co
 - **SAP:** [SAP Business Data Cloud Connect](https://docs.databricks.com/aws/en/opensharing/sap-bdc), sem cópia.
 - **SCADA/historian:** Zerobus.
 - **Demais sistemas:** [Lakeflow Connect](https://docs.databricks.com/aws/en/ingestion/lakeflow-connect/).
+
+## Agentes no Agent Runtime (opcional)
+
+Os três agentes podem rodar como um **agente hospedado no Agent Runtime** (Agent Bricks). Nesse formato, um supervisor aciona os três especialistas, as ferramentas são funções do Unity Catalog, os modelos passam pelo Unity Gateway e há tracing no MLflow. Passo a passo em [docs/agentes.md](docs/agentes.md): `./scripts/configurar_agentes.sh <catálogo> <schema>` → `./scripts/publicar_agentes.sh` → `agent_url` no `target.yml`. Sem isso, os agentes rodam embutidos no app.
 
 ## Ontologia com OntoBricks (opcional)
 

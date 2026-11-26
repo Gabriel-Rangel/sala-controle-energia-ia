@@ -14,6 +14,7 @@ from .simulator import SIM
 
 log = logging.getLogger("atl.agents")
 LLM = os.getenv("LLM_ENDPOINT", "databricks-gpt-6-luna")
+AGENT_URL = os.getenv("AGENT_URL", "").strip().rstrip("/").replace("__unset__", "")   # agente no Agent Runtime (opcional)
 LLM_FALLBACK = os.getenv("LLM_FALLBACK_ENDPOINT", "databricks-claude-sonnet-5-5")
 NOMES = {"saude": "Saúde de Ativos", "despacho": "Produção & Despacho", "rede": "Rede"}
 SEVTXT = {0: "normal", 1: "atenção", 2: "alarme", 3: "trip"}
@@ -252,9 +253,34 @@ def _fallback(fx: dict) -> dict:
                                                 f"explica o sintoma em {fx['equipamento']}.", "acoes": acoes}
 
 
+def _agente_hospedado(eid: str) -> dict | None:
+    """Diagnóstico pelo agente do Agent Runtime (supervisor + 3 especialistas com ferramentas do UC)."""
+    if not AGENT_URL:
+        return None
+    import httpx
+    try:
+        headers = {} if AGENT_URL.startswith("http://localhost") or AGENT_URL.startswith("http://127.") else w.config.authenticate()
+        body = {"id": str(uuid.uuid4()), "session_id": f"diag-{eid}-{uuid.uuid4().hex[:8]}",
+                "input": [{"role": "user", "content": f"SINTOMA: {eid}"}]}
+        r = httpx.post(f"{AGENT_URL}/api/invocations", json=body, headers=headers, timeout=300)
+        r.raise_for_status()
+        out = r.json().get("output") or {}
+        msgs = out.get("output", out) if isinstance(out, dict) else out
+        txt = next(m["content"] for m in reversed(msgs) if m.get("role") == "assistant" and isinstance(m.get("content"), str) and m["content"].strip())
+        raw = txt[txt.find("{"): txt.rfind("}") + 1]
+        d = json.loads(raw)
+        assert d.get("passos") and d.get("acoes")
+        d["modelo"] = "agent-runtime"
+        log.info("diagnóstico via Agent Runtime (%d passos, %d ações)", len(d["passos"]), len(d["acoes"]))
+        return d
+    except Exception as e:
+        log.warning("agente hospedado falhou (%s); usando o diagnóstico embutido", str(e)[:200])
+        return None
+
+
 def diagnostico(eid: str) -> dict:
     fx = fatos(eid)
-    out = _llm(fx) or _fallback(fx)
+    out = _agente_hospedado(eid) or _llm(fx) or _fallback(fx)
     run_id = uuid.uuid4().hex[:10]
     for i, a in enumerate(out["acoes"]):
         a["id"] = f"{run_id}-{a.get('id') or 'A' + str(i + 1)}"

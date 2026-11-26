@@ -7,3 +7,6 @@ __pycache__/
 .DS_Store
 app/frontend/node_modules/
 app/frontend/*.tsbuildinfo
+
+# perfil local do agente
+agentes/.env

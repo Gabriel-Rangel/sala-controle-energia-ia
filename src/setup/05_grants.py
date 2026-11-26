@@ -10,7 +10,7 @@ if not A.app_sp:
 s, sp = spark(), f"`{A.app_sp}`"
 cat, sch, raw = f"`{A.catalog}`", f"`{A.catalog}`.`{A.schema}`", f"`{A.catalog}`.`{A.raw}`"
 for q in [f"GRANT USE CATALOG ON CATALOG {cat} TO {sp}",
-          f"GRANT USE SCHEMA, SELECT ON SCHEMA {sch} TO {sp}",
+          f"GRANT USE SCHEMA, SELECT, EXECUTE ON SCHEMA {sch} TO {sp}",   # EXECUTE: funções usadas pelos agentes
           f"GRANT MODIFY ON TABLE {sch}.ordem_servico TO {sp}",
           f"GRANT USE SCHEMA, SELECT ON SCHEMA {raw} TO {sp}",
           f"GRANT MODIFY ON TABLE {raw}.scada_leituras TO {sp}"]:

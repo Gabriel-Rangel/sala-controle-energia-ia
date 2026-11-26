@@ -9,6 +9,13 @@ jobs:
         with: {python-version: "3.11"}
       - run: pip install -r app/requirements.txt pytest
       - run: pytest -q
+  agentes:
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: agentes}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: cp agent.toml.example agent.toml && uv run --with pytest pytest -q
   frontend:
     runs-on: ubuntu-latest
     defaults: {run: {working-directory: app/frontend}}

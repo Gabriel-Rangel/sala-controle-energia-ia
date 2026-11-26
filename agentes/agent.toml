@@ -1,0 +1,38 @@
+# Modelo: gere o agent.toml com ../scripts/configurar_agentes.sh <catalogo> <schema>
+# Memória e sessões gerenciadas são opcionais (exigem o preview "Agent Memory Sessions"):
+#   agentbricks memory bind <store>   /   agentbricks sessions bind <store>
+schema_version = 1
+
+[agent]
+framework = "openai"
+server = "agentbricks"
+deployment_name = "sala-agentes"
+
+
+
+[tracing]
+experiment_name = "/Shared/agentbricks_traces/sala-agentes"
+[[tools]]
+id = "alarmes_ativos"
+auth = "user"
+source = {kind = "uc_function", function = "{CATALOGO}.{SCHEMA}.alarmes_ativos"}
+[[tools]]
+id = "equipamentos_conectados"
+auth = "user"
+source = {kind = "uc_function", function = "{CATALOGO}.{SCHEMA}.equipamentos_conectados"}
+[[tools]]
+id = "ordens_abertas"
+auth = "user"
+source = {kind = "uc_function", function = "{CATALOGO}.{SCHEMA}.ordens_abertas"}
+[[tools]]
+id = "estoque_pecas"
+auth = "user"
+source = {kind = "uc_function", function = "{CATALOGO}.{SCHEMA}.estoque_pecas"}
+[[tools]]
+id = "despacho_geracao"
+auth = "user"
+source = {kind = "uc_function", function = "{CATALOGO}.{SCHEMA}.despacho_geracao"}
+[[tools]]
+id = "clientes_atendidos"
+auth = "user"
+source = {kind = "uc_function", function = "{CATALOGO}.{SCHEMA}.clientes_atendidos"}

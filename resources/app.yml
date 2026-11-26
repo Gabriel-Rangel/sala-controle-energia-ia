@@ -24,6 +24,7 @@ resources:
           - {name: ONTOBRICKS_TRIPLESTORE, value: "${var.ontobricks_triplestore}"}
           - {name: SIM_RAMP_SEG, value: "90"}
           - {name: PIPELINE_ID, value: "${resources.pipelines.telemetria_ao_vivo.id}"}
+          - {name: AGENT_URL, value: "${var.agent_url}"}
       resources:
         - name: sql-warehouse
           sql_warehouse: {id: "${var.warehouse_id}", permission: CAN_USE}
