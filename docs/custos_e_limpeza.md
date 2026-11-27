@@ -19,4 +19,6 @@ Para acompanhar o consumo, use as [tabelas de sistema de billing](https://docs.d
 ./scripts/destroy.sh
 ```
 
-O script executa `databricks bundle destroy` (app, job, pipeline, projeto Lakebase) e apaga os schemas `<schema>` e `<schema>_raw`. O espaço Genie criado pelo job de setup deve ser excluído pela interface do Genie.
+O script executa `databricks bundle destroy` (app, job, pipeline e projeto Lakebase). Depois apaga os schemas `<schema>` e `<schema>_raw`, com as funções dos agentes, e o espaço Genie criado pelo setup.
+
+Se você publicou os agentes no Agent Runtime, remova-os também: `agentbricks deployments delete agent-bricks-sala-agentes --delete-source`.

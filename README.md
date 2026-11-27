@@ -105,7 +105,7 @@ O grafo OT·ET·IT e a cascata de impacto do app vêm das **chaves primárias e 
 
 - **O que consome:** o SQL warehouse, o app (enquanto estiver ligado), o Lakebase (escala a zero quando ocioso), o pipeline (muito mais se estiver contínuo) e os endpoints de IA (por token).
 - **Dicas e estimativas:** veja [docs/custos_e_limpeza.md](docs/custos_e_limpeza.md).
-- **Para remover tudo:** `./scripts/destroy.sh`, que executa `databricks bundle destroy` e apaga os schemas criados pelo setup.
+- **Para remover tudo:** `./scripts/destroy.sh`, que executa `databricks bundle destroy` e apaga os schemas e o espaço Genie criados pelo setup.
 
 ## Desenvolvimento local
 
