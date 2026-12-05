@@ -2,6 +2,8 @@
 
 Acelerador Databricks para unir **operação (OT/SCADA)**, **engenharia (ET)** e **corporativo (IT/SAP)** de uma cadeia de energia numa única sala de controle. A telemetria chega ao vivo, um gêmeo digital 3D mostra os equipamentos, a ontologia liga o sensor ao cliente final, agentes de IA fazem diagnósticos e um espaço Genie responde perguntas em português. Tudo isso roda no seu workspace e é governado pelo Unity Catalog.
 
+![Gêmeo digital 3D do compressor C-201: alarme, raio-X e vista explodida](docs/telas/demo_gemeo.gif)
+
 O acelerador vem com um conjunto de dados de exemplo pronto para rodar: a **Atlântica Energia**, uma empresa **fictícia** integrada "do gás ao fio" (campos de produção → estações de compressão → usina térmica → subestações). O cenário de demonstração é uma **onda de calor**: a demanda dispara, o ONS despacha as térmicas e um compressor começa a degradar.
 
 ![Visão geral da Sala de Controle](docs/telas/01_visao_pico.jpg)
